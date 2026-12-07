@@ -335,17 +335,22 @@ V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
 const FRAME={A:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['16:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
-V.schedule=()=>{const f=fmt(),d=S.ui.sday||(dayNow()===2?2:1),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat;
- let ms=matches(f).filter(m=>m.day===d&&(!fc||m.cat===fc));
+const DAYOF={MS:1,WS:1,XD:1,MD:2,WD:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'};
+V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DAYOF[fc]:(S.ui.sday||(new Date(Date.now()+NOW0)<slotDate(2,'00:00')?1:2));
+ // ค้นหาชื่อ/รหัส = ค้นทั้งสองวัน · ไม่ค้นหา = แสดงเฉพาะวันที่เลือก
+ let ms=matches(f).filter(m=>(q||m.day===d)&&(!fc||m.cat===fc));
  if(q)ms=ms.filter(m=>[side(m.cat,m.a),side(m.cat,m.b)].some(c=>c&&(c.toLowerCase().includes(q)||name(c).toLowerCase().includes(q))));
- const ev=q?[]:(f==='A'?FRAME.A:FRAME['B'+d]).map(([t,a,b])=>({t,html:`<div class="ev"><b>${t}</b><div><b>${a}</b> ${b?'· '+b:''}</div></div>`}));
- const slots=[...new Set(ms.map(m=>m.slot))].sort((a,b)=>a-b).map(s=>{const sm=ms.filter(m=>m.slot===s).sort((a,b)=>a.table-b.table),t=TIMES[f][s-1];
-  return{t,html:`<div class="slot"><div class="tm">${t}<small>ช่วงที่ ${s} · ${sm.length} โต๊ะ</small></div><div class="scroll"><table class="mt stack"><thead><tr><th class="n">โต๊ะ</th><th>ประเภท/รอบ</th><th>ฝ่ายเริ่มก่อน</th><th>ฝ่ายที่สอง</th><th>สถานะ</th></tr></thead><tbody>${sm.map(m=>{const[cls,lab]=mStatus(m);return`<tr><td class="n" data-l="โต๊ะ"><b>${m.table}</b></td><td data-l="ประเภท/รอบ"><span class="catb">${m.cat}</span> ${STAGE[m.stage]}${m.group?' '+GTH[m.group]:''}${m.round?' R'+m.round:''}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td data-l="สถานะ"><span class="st ${cls}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`}});
- const all=[...ev,...slots].sort((a,b)=>a.t.localeCompare(b.t)).map(x=>x.html).join('');
- return`<h2>ตารางการแข่งขัน · ${DLABEL[d]}</h2><p class="sub">ช่วงละ 60 นาที (เกมฝ่ายละ 22 นาที + บันทึกผลและเรียกตัว) · ${d===1?'MS · WS · XD':'MD · WD'} · พิมพ์ชื่อหรือรหัสเพื่อหาโต๊ะของตัวเอง</p>
- <div class="row" style="margin-bottom:12px"><div class="seg" style="margin:0">${[1,2].map(x=>`<button type="button" data-sday="${x}" aria-pressed="${x===d}">${x===1?'8 ธ.ค.':'9 ธ.ค.'}</button>`).join('')}</div>
- <select id="scat" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${CATS.filter(c=>(d===1)===['MS','WS','XD'].includes(c.k)).map(c=>`<option value="${c.k}"${fc===c.k?' selected':''}>${c.k} ${c.th}</option>`).join('')}</select>
- <input id="q" type="search" placeholder="ค้นหาชื่อหรือรหัส" value="${esc(S.ui.q)}" aria-label="ค้นหาชื่อหรือรหัส"></div>${all||'<p class="muted">ไม่พบเกมที่ตรงกับคำค้น</p>'}`};
+ const ev=q?[]:(f==='A'?FRAME.A:FRAME['B'+d]).map(([t,a,b])=>({k:d+'|'+t,html:`<div class="ev"><b>${t}</b><div><b>${a}</b> ${b?'· '+b:''}</div></div>`}));
+ const keys=[...new Set(ms.map(m=>m.day*100+m.slot))].sort((a,b)=>a-b);
+ const slots=keys.map(key=>{const day=Math.floor(key/100),s=key%100,sm=ms.filter(m=>m.day===day&&m.slot===s).sort((a,b)=>a.table-b.table),t=TIMES[f][s-1];
+  return{k:day+'|'+t,html:`<div class="slot"><div class="tm">${t}<small>${q?DSHORT[day]+' · ':''}ช่วงที่ ${s} · ${sm.length} โต๊ะ</small></div><div class="scroll"><table class="mt stack"><thead><tr><th class="n">โต๊ะ</th><th>ประเภท/รอบ</th><th>ฝ่ายเริ่มก่อน</th><th>ฝ่ายที่สอง</th><th>สถานะ</th></tr></thead><tbody>${sm.map(m=>{const[cls,lab]=mStatus(m);return`<tr><td class="n" data-l="โต๊ะ"><b>${m.table}</b></td><td data-l="ประเภท/รอบ"><span class="catb">${m.cat}</span> ${STAGE[m.stage]}${m.group?' '+GTH[m.group]:''}${m.round?' R'+m.round:''}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td data-l="สถานะ"><span class="st ${cls}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`}});
+ const all=[...ev,...slots].sort((a,b)=>a.k.localeCompare(b.k)).map(x=>x.html).join('');
+ const head=q?`<h2>ค้นหา “${esc(S.ui.q.trim())}” · ทั้งสองวัน</h2><p class="sub">พบ ${ms.length} เกม · ลบคำค้นเพื่อกลับไปดูตารางรายวัน</p>`
+  :`<h2>ตารางการแข่งขัน · ${DLABEL[d]}</h2><p class="sub">ช่วงละ 60 นาที (เกมฝ่ายละ 22 นาที + บันทึกผลและเรียกตัว) · ${d===1?'วันนี้แข่ง MS บุคคลชาย · WS บุคคลหญิง · XD คู่ผสม':'วันนี้แข่ง MD คู่ชาย · WD คู่หญิง'} · พิมพ์ชื่อหรือรหัสเพื่อหาโต๊ะของตัวเอง</p>`;
+ return`${head}
+ <div class="row" style="margin-bottom:12px"><div class="seg" style="margin:0">${[1,2].map(x=>`<button type="button" data-sday="${x}" aria-pressed="${!q&&x===d}">${DSHORT[x]} · ${x===1?'MS WS XD':'MD WD'}</button>`).join('')}</div>
+ <select id="scat" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${CATS.map(c=>`<option value="${c.k}"${fc===c.k?' selected':''}>${c.k} ${c.th} (${DSHORT[DAYOF[c.k]]})</option>`).join('')}</select>
+ <input id="q" type="search" placeholder="ค้นหาชื่อหรือรหัส (ทั้งสองวัน)" value="${esc(S.ui.q)}" aria-label="ค้นหาชื่อหรือรหัส"></div>${all||'<p class="muted">ไม่พบเกมที่ตรงกับคำค้น</p>'}`};
 
 V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,b)=>b.day-a.day||b.slot-a.slot||a.table-b.table).slice(0,80);
  return`<h2>ผลล่าสุด</h2><p class="sub">เรียงจากช่วงเวลาล่าสุด · คะแนนหลังหักเวลาเกิน 10 คะแนน/นาที · ผลรอตรวจยังไม่นำไปคิดอันดับ</p><p class="row"><button class="btn sm" type="button" data-copy="res">คัดลอกผลวันนี้สำหรับ LINE</button></p>
@@ -376,7 +381,7 @@ function route(){const h=location.hash.slice(1);S.view=V[h]?h:'medals';render()}
 addEventListener('hashchange',route);
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cat){S.ui.cat=d.cat;render()}else if(d.sday){S.ui.sday=+d.sday;S.ui.scat='';render()}else if(d.copy)copyText(d.copy)});
-$('#view').addEventListener('change',e=>{if(e.target.id==='scat'){S.ui.scat=e.target.value;render()}});
+$('#view').addEventListener('change',e=>{if(e.target.id==='scat'){S.ui.scat=e.target.value;if(S.ui.scat)S.ui.sday=DAYOF[S.ui.scat];render()}});
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){S.ui.q=e.target.value;render()}});
 const ROT=['medals','live','standings'];
 function setTV(on){S.tv=on;document.documentElement.classList.toggle('tv',on);$('#tvBtn').textContent=on?'ออกจากโหมดจอใหญ่':'โหมดจอใหญ่'}
