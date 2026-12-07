@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ครอสเวิร์ด · ราชมงคลอีสานเกมส์ ครั้งที่ 42 · ศูนย์รายงานผล</title>
+<meta name="description" content="ผลการแข่งขันครอสเวิร์ด ราชมงคลอีสานเกมส์ ครั้งที่ 42 วิทยาเขตสุรินทร์ เจ้าภาพ 8–9 ธันวาคม 2569">
+<link rel="icon" href="assets/emblem.png">
+<meta property="og:image" content="assets/mascot.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* ===================== ตั้งค่า (แก้เฉพาะบรรทัดนี้) =====================
+   SHEET_ID = รหัส Google Sheets ส่วนที่อยู่ระหว่าง /d/ กับ /edit ในลิงก์ชีต
+   ปล่อยว่าง '' = แสดงข้อมูลตัวอย่าง                                    */
+window.CW42 = { SHEET_ID: '', REFRESH_SEC: 30 };
+</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e121a);--ink:light-dark(#141821,#e8ecf3);--mut:light-dark(#596173,#9aa4b6);--line:light-dark(#e2e5eb,#252c38);--soft:light-dark(#f4f6f9,#161c26);
+--navy:#13204a;--navy2:#0c1636;--orange:light-dark(#d9560f,#ff9a4d);--orangeBg:light-dark(#fff1e6,#3a220f);
+--ok:light-dark(#0f7a46,#4cc98b);--okBg:light-dark(#e3f5eb,#12301f);--warn:light-dark(#a24f00,#f0a24a);--warnBg:light-dark(#fff1de,#3a2610);
+--play:light-dark(#1f45a8,#8fa8ff);--playBg:light-dark(#e6ecfb,#1a2547);
+--gold:#d4a017;--silver:#a7adb6;--bronze:#b06a35;
+--KKN:light-dark(#d9560f,#ff9a4d);--SKN:light-dark(#c8197a,#ff6fb3);--NMA:light-dark(#1f45a8,#86a0ff);--SRN:light-dark(#12884a,#45d282)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.tabs a,.btn,th,.seg button{font-family:Prompt,Sarabun,sans-serif}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.band{background:var(--navy);color:#fff;padding:16px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;max-width:1400px;margin:auto}
+.brand{display:flex;gap:16px;align-items:center}
+.brand img{height:76px;width:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.brand h1{margin:0;font-size:clamp(22px,2.8vw,32px);line-height:1.15;font-weight:600}
+.brand h1 small{display:block;font-size:.62em;font-weight:500;color:#ffb27a;letter-spacing:.01em}
+.brand p{margin:4px 0 0;opacity:.85;font-size:15px}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:14px}
+.clock{font:600 22px Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.demo{background:#ffd88a;color:#4a2c00}.chip.live{background:#bff0d4;color:#063d22}.chip.off{background:#ffd0d6;color:#5c0010}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1400px;margin:12px auto 0;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-size:15px;opacity:.8;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.stripe{height:6px;background:linear-gradient(90deg,#f07a1a 0 20%,#e0237f 20% 40%,#b9bec7 40% 60%,#1f3f9a 60% 80%,#1d9a48 80%)}
+.btn{font:600 15px Prompt,sans-serif;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:9px;padding:9px 14px;min-height:44px;cursor:pointer}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.seg button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
+
+/* page */
+main{max-width:1400px;margin:auto;padding:22px max(4vw,16px) 40px}
+.note{background:var(--warnBg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 16px}
+.note.info{background:var(--orangeBg);color:var(--orange)}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin:0 0 4px;font-weight:600;text-wrap:balance}
+h3{font-size:20px;margin:22px 0 8px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+.cp i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.nm{overflow-wrap:anywhere}
+.st{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.st.ok{background:var(--okBg);color:var(--ok)}.st.wait{background:var(--warnBg);color:var(--warn)}.st.play{background:var(--playBg);color:var(--play)}.st.idle{background:var(--soft);color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.seg button{font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:7px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.muted{color:var(--mut)}
+.first{font-size:11px;font-weight:700;background:var(--orangeBg);color:var(--orange);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+input,select{font:16px Sarabun,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.catb{font:700 12px Prompt,sans-serif;padding:2px 7px;border-radius:5px;background:var(--playBg);color:var(--play);white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.brand img{height:56px}.brand p{display:none}.meta{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px}#tvBtn{display:none}.hero img{height:120px}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+
+/* medal board */
+.mb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.mb{grid-template-columns:minmax(0,1fr)}}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(3,64px) 64px;align-items:center;gap:8px;padding:12px 6px;border-bottom:1px solid var(--line)}
+.mrow.h{font:600 13px Prompt,sans-serif;color:var(--mut);padding-block:6px}
+.rk{font:700 30px Prompt,sans-serif;text-align:center}
+.cn{display:flex;align-items:center;gap:12px}.cn b{font:700 15px Prompt,sans-serif;color:#fff;border-radius:6px;padding:4px 8px}.cn span{font:600 clamp(17px,1.8vw,22px) Prompt,sans-serif}
+.disc{width:52px;height:52px;border-radius:50%;margin:auto;display:grid;place-items:center;font:700 24px Prompt,sans-serif;color:#2b2207;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.disc.z{opacity:.28}.tot{font:700 26px Prompt,sans-serif;text-align:center}
+@media(max-width:520px){.mrow{grid-template-columns:30px minmax(0,1fr) repeat(3,40px) 40px}.disc{width:36px;height:36px;font-size:17px}.cn span{display:none}}
+.side{display:grid;gap:10px;align-content:start}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#fff;color:#141821;border:1px solid var(--line);border-radius:16px;padding:10px 16px 10px 6px;overflow:hidden}
+.hero img{height:150px;width:auto;display:block}
+.hero h3{margin:0 0 2px;font-size:19px}.hero p{margin:0;font-size:15px;color:#4d5566}
+.bar{height:10px;border-radius:99px;background:#e9edf3;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f07a1a,#e0237f,#1f3f9a,#1d9a48)}
+.pc{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.pc h4{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
+.pl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:15px}
+.pl i{width:20px;height:20px;border-radius:50%}
+
+/* live */
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.tb .no{font:700 26px Prompt,sans-serif;color:var(--orange)}
+.tb .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.sd .sc{font:700 22px Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px}.kpis div{display:flex;flex-direction:column}.kpis b{font:700 clamp(26px,3vw,40px) Prompt,sans-serif;line-height:1.1;font-variant-numeric:tabular-nums}.kpis span{font-size:14px;color:var(--mut)}
+/* schedule */
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:16px 0;border-top:2px solid var(--ink)}
+.slot .tm{font:700 34px/1 Prompt,sans-serif;font-variant-numeric:tabular-nums}.slot .tm small{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:6px}
+.ev{padding:12px 0;border-top:1px dashed var(--line);color:var(--mut);display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px}
+.ev b{font:600 18px Prompt,sans-serif;color:var(--ink)}
+@media(max-width:600px){.slot,.ev{grid-template-columns:minmax(0,1fr);gap:6px}.slot .tm{font-size:26px}}
+.mt td{padding:7px 8px}
+.ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.kg{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.kg h4{margin:0 0 6px;font:600 15px Prompt,sans-serif;color:var(--mut)}
+.kl{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.kl.w{font-weight:700}
+
+/* footer + qr */
+footer{border-top:1px solid var(--line);max-width:1400px;margin:auto;padding:18px max(4vw,16px) 40px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px}
+footer img{height:40px}
+dialog{border:0;border-radius:16px;padding:22px;text-align:center;max-width:92vw}
+dialog::backdrop{background:rgba(10,15,30,.6)}
+#qrbox{background:#fff;padding:14px;display:inline-block;border-radius:10px}
+
+/* TV mode */
+html.tv body{font-size:22px}html.tv .tabs{display:none}html.tv h2{font-size:44px}html.tv th{font-size:18px}html.tv td{padding:14px 12px}html.tv footer{display:none}
+html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="top">
+  <div class="brand">
+   <img src="assets/emblem.png" alt="ตราสัญลักษณ์ราชมงคลอีสานเกมส์">
+   <div>
+    <h1><small>ราชมงคลอีสานเกมส์ ครั้งที่ 42</small>ครอสเวิร์ด · ศูนย์รายงานผลการแข่งขัน</h1>
+    <p>มหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน · 8–9 ธันวาคม 2569 · ห้อง คทจ.2306 · วิทยาเขตสุรินทร์ เจ้าภาพ</p>
+   </div>
+  </div>
+  <div class="meta">
+   <span id="mode" class="chip demo">กำลังโหลด…</span>
+   <span>อัปเดตล่าสุด <b class="clock" id="upd">--:--:--</b></span>
+   <button class="btn ghost sm" id="tvBtn" type="button">โหมดจอใหญ่</button>
+  </div>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="หน้าหลัก">
+  <a href="#medals">ตารางเหรียญ</a><a href="#live">กำลังแข่ง</a><a href="#standings">ตารางอันดับ</a><a href="#schedule">ตารางแข่งขัน / ค้นหาชื่อ</a><a href="#results">ผลล่าสุด</a>
+ </nav>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+<main id="view" aria-live="polite"><p class="muted">กำลังเตรียมข้อมูล…</p></main>
+<footer>
+ <img src="assets/emblem.png" alt="">
+ <span>ข้อมูลจากฝ่ายจัดการแข่งขัน อัปเดตอัตโนมัติทุก 30 วินาที · ผลเป็น “ไม่เป็นทางการ” จนกว่าจะพ้นระยะยื่นประท้วง 30 นาที และผู้อำนวยการแข่งขันลงนาม · คำตัดสินของกรรมการถือเป็นที่สุด</span>
+ <button class="btn sm" type="button" id="qrBtn">QR Code หน้านี้</button>
+</footer>
+<dialog id="qrDlg"><h3 style="margin-top:0">สแกนเพื่อดูผลการแข่งขัน</h3><div id="qrbox"></div><p id="qrUrl" class="muted" style="font-size:14px;overflow-wrap:anywhere"></p><p class="row" style="justify-content:center"><button class="btn sm" type="button" onclick="print()">พิมพ์</button><button class="btn sm" type="button" onclick="this.closest('dialog').close()">ปิด</button></p></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- fixed competition model (ตรวจด้วยสคริปต์แล้ว) ---------- */
+const CATS=[{k:'MS',th:'บุคคลชาย',en:"Men's Singles",pair:0},{k:'WS',th:'บุคคลหญิง',en:"Women's Singles",pair:0},{k:'XD',th:'คู่ผสม',en:'Mixed Doubles',pair:1},{k:'MD',th:'คู่ชาย',en:"Men's Doubles",pair:1},{k:'WD',th:'คู่หญิง',en:"Women's Doubles",pair:1}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
+const CAMP={KKN:'ขอนแก่น',NMA:'นครราชสีมา',SKN:'สกลนคร',SRN:'สุรินทร์'};
+const CODES=Object.keys(CAMP);
+const DATES={1:[2026,11,8],2:[2026,11,9]};
+const DLABEL={1:'วันจันทร์ที่ 8 ธ.ค. 2569',2:'วันอังคารที่ 9 ธ.ค. 2569'};
+const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30']};
+const STAGE={RR:'พบกันหมด',GR:'รอบแบ่งสาย',SF:'รองชนะเลิศ',F:'ชิงชนะเลิศ',BR:'ชิงอันดับ 3'};
+const GTH={G:'ก',H:'ข'};
+function buildSched(){
+ const A=[],B=[];
+ // Format A: same verified Berger template per category
+ const RR=[[[5,7],[8,2],[6,4],[1,3]],[[1,6],[2,7],[3,8],[4,5]],[[8,1],[6,3],[7,4],[5,2]],[[4,1],[2,6],[3,7],[5,8]],[[8,4],[2,3],[7,6],[1,5]],[[7,1],[4,2],[6,8],[3,5]]];
+ const AT={MS:[1,1,9],WS:[1,5,10],XD:[1,9,11],MD:[2,1,9],WD:[2,5,10]};
+ for(const[c,[d,t0,ft]]of Object.entries(AT)){RR.forEach((pairs,r)=>pairs.forEach(([a,b],i)=>A.push([`${c}-R${r+1}-${i+1}`,d,r+1,t0+i,'RR','P'+a,'P'+b])));A.push([c+'-F1',d,7,ft,'F','RR1','RR2'],[c+'-F2',d,8,ft,'F','RR2','RR1'])}
+ // Format B: groups of 4, 3 rounds; slot/table per (cat,group,round)
+ const GP=[[[1,2],[3,4]],[[1,3],[2,4]],[[4,1],[2,3]]];
+ const BG={MS:{d:1,G:[[1,1],[2,1],[3,1]],H:[[1,3],[2,3],[3,3]]},WS:{d:1,G:[[1,5],[2,5],[4,5]],H:[[1,7],[3,7],[4,7]]},XD:{d:1,G:[[1,9],[2,9],[3,9]],H:[[2,7],[3,5],[4,3]]},
+  MD:{d:2,G:[[1,1],[2,1],[3,1]],H:[[1,3],[2,3],[3,3]]},WD:{d:2,G:[[1,5],[2,5],[3,5]],H:[[1,7],[2,7],[3,7]]}};
+ for(const[c,o]of Object.entries(BG))for(const g of['G','H'])o[g].forEach(([s,t],r)=>GP[r].forEach(([a,b],i)=>B.push([`${c}-${g}${r+1}-${i+1}`,o.d,s,t+i,'GR',g+a,g+b])));
+ const KO={MS:[1,[4,9],[4,10],[5,9],[5,10],[6,9]],WS:[1,[5,5],[5,6],[6,10],[6,5],[7,9]],XD:[1,[5,1],[5,2],[6,1],[6,6],[7,10]],MD:[2,[4,9],[4,10],[5,9],[5,1],[6,9]],WD:[2,[4,1],[4,2],[5,10],[5,5],[6,10]]};
+ for(const[c,[d,sf1,sf2,f1,br,f2]]of Object.entries(KO))B.push([c+'-SF1',d,...sf1,'SF','G1st','H2nd'],[c+'-SF2',d,...sf2,'SF','H1st','G2nd'],[c+'-F1',d,...f1,'F','SF1W','SF2W'],[c+'-BR',d,...br,'BR','SF1L','SF2L'],[c+'-F2',d,...f2,'F','SF2W','SF1W']);
+ return{A,B};
+}
+const SCHED=buildSched();window.__SCHED=SCHED;
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hms=d=>pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const Q=new URLSearchParams(location.search);
+const SHEET_ID=(Q.get('sheet')||window.CW42.SHEET_ID||'').trim();
+const SRC=Q.get('src');            // ทดสอบ: โฟลเดอร์ CSV ภายใน
+const DEMO=Q.has('demo')||(!SHEET_ID&&!SRC);
+const REFRESH=Math.max(15,+(Q.get('refresh')||window.CW42.REFRESH_SEC||30));
+
+const S={entries:{},results:{},config:{format:'A',official:{}},notice:'',last:null,ok:null,err:'',loading:true,view:'medals',
+ ui:{cat:'MS',sday:0,scat:'',q:''},tv:false,tvI:0,demo:null};
+
+/* ---------- schedule model ---------- */
+const MATCH={};
+function fmt(){return S.config.format==='B'?'B':'A'}
+function matches(f=fmt()){
+ if(MATCH[f])return MATCH[f];
+ return MATCH[f]=SCHED[f].map(([id,day,slot,table,stage,a,b])=>{
+  const cat=id.slice(0,2);let round=null,group=null;
+  if(stage==='RR')round=+id.split('-')[1].slice(1);
+  if(stage==='GR'){group=id.split('-')[1][0];round=+id.split('-')[1][1]}
+  return{id,cat,day,slot,table,stage,a,b,round,group,time:TIMES[f][slot-1]};
+ });
+}
+function slotDate(day,time){const[y,m,d]=DATES[day];const[h,mi]=time.split(':').map(Number);return new Date(y,m,d,h,mi)}
+const NOW0=Q.get('now')?new Date(Q.get('now'))-Date.now():0;
+function now(){return S.demo?S.demo.now:new Date(Date.now()+NOW0)}
+const entries=()=>S.entries,results=()=>S.results,config=()=>S.config;
+function phLabel(ph){
+ if(/^P\d$/.test(ph))return'ตำแหน่ง '+ph[1];
+ if(/^[GH]\d$/.test(ph))return'สาย '+GTH[ph[0]]+' ตำแหน่ง '+ph[1];
+ return{RR1:'อันดับ 1 รอบพบกันหมด',RR2:'อันดับ 2 รอบพบกันหมด',G1st:'ที่ 1 สาย ก',G2nd:'ที่ 2 สาย ก',H1st:'ที่ 1 สาย ข',H2nd:'ที่ 2 สาย ข',SF1W:'ผู้ชนะรองฯ คู่ 1',SF2W:'ผู้ชนะรองฯ คู่ 2',SF1L:'ผู้แพ้รองฯ คู่ 1',SF2L:'ผู้แพ้รองฯ คู่ 2'}[ph]||ph;
+}
+
+/* ---------- scoring engine (เหมือนศูนย์ผลเดิม) ---------- */
+function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;const fa=r.a-10*(r.pa||0),fb=r.b-10*(r.pb||0);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
+function posMap(cat){const f=fmt(),m={};for(const e of Object.values(entries())){if(e.cat!==cat)continue;const p=f==='A'?(e.posA?'P'+e.posA:null):e.posB;if(p)m[p]=e.code}return m}
+function table(cat,grp,ctx){
+ const f=fmt(),pm=ctx.pm,rows={};
+ for(const[ph,code]of Object.entries(pm)){if(grp&&ph[0]!==grp)continue;if(!grp&&ph[0]!=='P')continue;rows[code]={code,sched:0,gp:0,w:0,d:0,l:0,pts:0,spr:0,tot:0,hi:0}}
+ const ms=matches(f).filter(m=>m.cat===cat&&(m.stage==='RR'||m.stage==='GR')&&(!grp||m.group===grp));
+ let done=0,need=0;
+ for(const m of ms){const A=pm[m.a],B=pm[m.b];if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
+  for(const[me,op,my,th]of[[A,B,g.fa,g.fb],[B,A,g.fb,g.fa]]){const r=rows[me];r.gp++;r.tot+=my;r.spr+=my-th;r.hi=Math.max(r.hi,my);if(my>th){r.w++;r.pts+=2}else if(my===th){r.d++;r.pts+=1}else r.l++}}
+ const list=Object.values(rows);const uneq=new Set(list.map(r=>r.sched)).size>1;
+ const k1=r=>uneq?(r.gp?r.pts/r.gp:0):r.pts,k2=r=>uneq?(r.gp?r.spr/r.gp:0):r.spr;
+ list.sort((x,y)=>k1(y)-k1(x)||k2(y)-k2(x)||x.code.localeCompare(y.code));
+ list.forEach((r,i)=>{r.rank=i+1;const p=list[i-1];r.tie=!!(p&&r.gp&&k1(p)===k1(r)&&k2(p)===k2(r));if(r.tie)p.tieNext=true});
+ return{rows:list,done,need,complete:need>0&&done===need,uneq};
+}
+function rankCode(t,i){const r=t.rows[i],n=t.rows[i+1];if(!r||!t.complete)return null;if(r.tie)return null;if(n&&n.tie)return null;return r.code}
+function single(id,A,B){const g=game(id);if(!g||!A||!B)return null;if(g.w==='d')return{tie:true};return{win:g.w==='a'?A:B,lose:g.w==='a'?B:A}}
+function twoGame(A,B,cat){const g1=game(cat+'-F1'),g2=game(cat+'-F2');if(!A||!B||!g1||!g2)return null;
+ const pa=(g1.fa>g1.fb?2:g1.fa===g1.fb?1:0)+(g2.fb>g2.fa?2:g2.fb===g2.fa?1:0),pb=4-pa,sa=(g1.fa-g1.fb)+(g2.fb-g2.fa);
+ if(pa!==pb)return{win:pa>pb?A:B,lose:pa>pb?B:A,how:'ชนะ '+Math.max(pa,pb)/2+' เกม'};if(sa!==0)return{win:sa>0?A:B,lose:sa>0?B:A,how:'ชนะคนละเกม ตัดสินด้วยผลต่างรวม '+Math.abs(sa)};return{tie:true}}
+let CACHE=null;
+function state(){
+ if(CACHE)return CACHE;const f=fmt(),out={};
+ for(const c of CATS){const cat=c.k,pm=posMap(cat),ctx={pm},o={cat,pm,ph:{...pm},flags:[]};
+  if(f==='A'){o.t=table(cat,null,ctx);o.ph.RR1=rankCode(o.t,0);o.ph.RR2=rankCode(o.t,1);
+   if(o.t.complete&&(!o.ph.RR1||!o.ph.RR2))o.flags.push('อันดับ 1–2 เสมอกันทั้งคะแนนและผลต่าง รอผู้อำนวยการแข่งขันตัดสินตามมติ');
+   o.fin=twoGame(o.ph.RR1,o.ph.RR2,cat);const b=rankCode(o.t,2);
+   if(o.t.complete&&!b)o.flags.push('อันดับ 3 เสมอกัน รอตัดสินตามมติ');
+   o.med=o.fin&&!o.fin.tie?{g:o.fin.win,s:o.fin.lose,b}:null;if(o.fin&&o.fin.tie)o.flags.push('รอบชิงเสมอทั้งเกมและผลต่าง รอตัดสินตามมติ');
+  }else{o.tg=table(cat,'G',ctx);o.th=table(cat,'H',ctx);
+   o.ph.G1st=rankCode(o.tg,0);o.ph.G2nd=rankCode(o.tg,1);o.ph.H1st=rankCode(o.th,0);o.ph.H2nd=rankCode(o.th,1);
+   const s1=single(cat+'-SF1',o.ph.G1st,o.ph.H2nd),s2=single(cat+'-SF2',o.ph.H1st,o.ph.G2nd);
+   if(s1&&!s1.tie){o.ph.SF1W=s1.win;o.ph.SF1L=s1.lose}if(s2&&!s2.tie){o.ph.SF2W=s2.win;o.ph.SF2L=s2.lose}
+   if((s1&&s1.tie)||(s2&&s2.tie))o.flags.push('รอบรองชนะเลิศเสมอ รอตัดสินตามมติ');
+   o.fin=twoGame(o.ph.SF1W,o.ph.SF2W,cat);const br=single(cat+'-BR',o.ph.SF1L,o.ph.SF2L);
+   o.med=o.fin&&!o.fin.tie&&br&&!br.tie?{g:o.fin.win,s:o.fin.lose,b:br.win}:null;
+  }
+  o.status=!o.med||!o.med.b?'pending':config().official?.[cat]?'official':'unofficial';
+  out[cat]=o}
+ return CACHE=out;
+}
+const side=(cat,ph)=>state()[cat].ph[ph]||null;
+function name(code){const e=entries()[code];return e?e.names:''}
+function campusOf(code){return code?code.split('-')[1]:''}
+function who(code,ph){return code?`<span class="cp"><i style="background:var(--${campusOf(code)})"></i>${esc(code)}</span> <span class="nm">${esc(name(code))}</span>`:`<span class="muted">${esc(phLabel(ph))}</span>`}
+function mStatus(m){const r=results()[m.id];if(r&&r.status==='confirmed')return['ok','ยืนยันแล้ว ✔'];if(r)return['wait','รอตรวจ ⚠'];const t0=slotDate(m.day,m.time),n=now();if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล'];return['idle','รอแข่ง']}
+function medals(){const t={};for(const c of CODES)t[c]={c,g:0,s:0,b:0};for(const o of Object.values(state())){if(o.status==='pending')continue;t[campusOf(o.med.g)].g++;t[campusOf(o.med.s)].s++;t[campusOf(o.med.b)].b++}
+ return Object.values(t).sort((x,y)=>y.g-x.g||y.s-x.s||y.b-x.b||x.c.localeCompare(y.c))}
+function dayNow(){const n=now();for(const d of[1,2]){const[y,m,dd]=DATES[d];if(n.getFullYear()===y&&n.getMonth()===m&&n.getDate()===dd)return d}return n<slotDate(1,'00:00')?0:3}
+
+/* ---------- views ---------- */
+const V={};
+V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
+ const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
+ const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
+  return`<div class="mrow"><div class="rk">${t?rk:'–'}</div><div class="cn"><b style="background:var(--${m.c})">${m.c}</b><span>${CAMP[m.c]}${m.c==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</span></div>${d(m.g,'gold','ทอง')}${d(m.s,'silver','เงิน')}${d(m.b,'bronze','ทองแดง')}<div class="tot">${t}</div></div>`}).join('');
+ const pods=CATS.map(c=>{const o=st[c.k],chip=o.status==='official'?'<span class="st ok">ผลเป็นทางการ</span>':o.status==='unofficial'?'<span class="st wait">ผลไม่เป็นทางการ</span>':'<span class="st idle">ยังไม่จบ</span>';
+  const pl=(col,code,lab)=>`<div class="pl"><i style="background:var(--${col})" title="${lab}"></i><div>${who(code,'')}</div><span class="muted" style="font-size:13px">${lab}</span></div>`;
+  return`<div class="pc"><h4><span>${c.th} <small class="muted">${c.en}</small></span>${chip}</h4>${o.med?pl('gold',o.med.g,'ทอง')+pl('silver',o.med.s,'เงิน')+pl('bronze',o.med.b,'ทองแดง'):`<p class="muted" style="margin:0;font-size:15px">${esc(o.flags[0]||'รอผลการแข่งขัน')}</p>`}</div>`}).join('');
+ const hero=`<div class="hero"><img src="assets/mascot.jpg" alt="มัสคอตราชมงคลอีสานเกมส์ ครั้งที่ 42 วิทยาเขตสุรินทร์"><div><h3>ยินดีต้อนรับสู่วิทยาเขตสุรินทร์</h3><p>ความคืบหน้าการแข่งขัน ${done}/${tot} เกม</p><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><p>${pct}% · มอบเหรียญแล้ว ${n}/5 ประเภท · เป็นทางการ ${off} ประเภท</p></div></div>`;
+ return`<h2>ตารางเหรียญรายวิทยาเขต</h2><p class="sub">เรียงแบบโอลิมปิก ทอง → เงิน → ทองแดง · นับเฉพาะผลที่ยืนยันแล้ว · ประเภทคู่นับ 1 เหรียญต่อวิทยาเขต</p>
+ <div class="mb"><div><div class="mrow h"><div>อันดับ</div><div>วิทยาเขต</div><div style="text-align:center">ทอง</div><div style="text-align:center">เงิน</div><div style="text-align:center">ทองแดง</div><div style="text-align:center">รวม</div></div>${rows}</div><div class="side">${hero}${pods}</div></div>`};
+
+V.live=()=>{const f=fmt(),n=now();let d=dayNow();
+ if(d===3)return`<h2>สถานะสนามแข่งขัน</h2><p class="sub">การแข่งขันจบแล้ว ดูผลที่ตารางเหรียญและตารางอันดับ</p>`;
+ if(d===0)d=1;
+ const ms=matches(f).filter(m=>m.day===d),slots=[...new Set(ms.map(m=>m.slot))].sort((a,b)=>a-b);
+ let cur=slots.find(s=>{const t=slotDate(d,TIMES[f][s-1]);return n>=t&&n<new Date(+t+3600e3)});
+ const nxt=slots.find(s=>slotDate(d,TIMES[f][s-1])>n);const show=cur||nxt||slots[slots.length-1];
+ const cm=ms.filter(m=>m.slot===show).sort((a,b)=>a.table-b.table);const t0=slotDate(d,TIMES[f][show-1]);
+ const done=ms.filter(m=>results()[m.id]?.status==='confirmed').length;
+ const tiles=cm.map(m=>{const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b);const sc=k=>r?(r[k]-10*(r['p'+k]||0)):'';
+  return`<div class="tb"><div class="hd"><span class="no">โต๊ะ ${m.table}</span><span class="st ${cls}">${lab}</span></div><div><span class="catb">${m.cat}</span> <span class="muted" style="font-size:13px">${STAGE[m.stage]}${m.group?' สาย '+GTH[m.group]:''}${m.round?' รอบ '+m.round:''} · ${esc(m.id)}</span></div>
+  <div class="sd"><span>${who(A,m.a)}<span class="first">เริ่ม</span></span><span class="sc">${sc('a')}</span></div><div class="sd"><span>${who(B,m.b)}</span><span class="sc">${sc('b')}</span></div></div>`}).join('');
+ const left=cur?Math.max(0,Math.round((+t0+3600e3-n)/60000)):null;
+ const callAt=nxt?hm(new Date(+slotDate(d,TIMES[f][nxt-1])-600e3)):'';
+ return`<h2>${cur?'กำลังแข่ง':'ช่วงเวลาถัดไป'} · ${TIMES[f][show-1]}–${hm(new Date(+t0+3600e3))} น.</h2><p class="sub">${DLABEL[d]} · ชื่อแถวแรก = ฝ่ายเริ่มก่อน</p>
+ <div class="kpis"><div><b>${cm.length}</b><span>โต๊ะในช่วงนี้</span></div>${left!==null?`<div><b>${left} นาที</b><span>เหลือในช่วงเวลา</span></div>`:''}<div><b>${done}/${ms.length}</b><span>เกมวันนี้ที่ยืนยันผลแล้ว</span></div>${nxt&&nxt!==show?`<div><b>${callAt}</b><span>เรียกตัวนักกีฬาช่วงถัดไป (ห้อง 2307)</span></div>`:''}</div>
+ <div class="floor">${tiles||'<p class="muted">ไม่มีเกมในช่วงนี้</p>'}</div>`};
+
+function stTable(t){if(!t.rows.length)return'<p class="muted">ยังไม่มีผลจับฉลากสำหรับประเภทนี้</p>';
+ return`<div class="scroll"><table class="stack"><thead><tr><th class="n">อันดับ</th><th>ผู้แข่งขัน</th><th class="n">แข่ง</th><th class="n">ชนะ-เสมอ-แพ้</th><th class="n">คะแนน</th><th class="n">ผลต่างสะสม</th><th class="n">คะแนนรวม</th><th class="n">สูงสุด/เกม</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td class="n" data-l="อันดับ"><b>${r.rank}</b>${r.tie?' <span class="st wait">เสมอ</span>':''}</td><td data-l="ผู้แข่งขัน">${who(r.code,'')}</td><td class="n" data-l="แข่ง">${r.gp}/${r.sched}</td><td class="n" data-l="ชนะ-เสมอ-แพ้">${r.w}-${r.d}-${r.l}</td><td class="n" data-l="คะแนน"><b>${r.pts}</b></td><td class="n" data-l="ผลต่างสะสม">${r.spr>0?'+':''}${r.spr}</td><td class="n" data-l="คะแนนรวม">${r.tot}</td><td class="n" data-l="สูงสุด/เกม">${r.hi}</td></tr>`).join('')}</tbody></table></div>
+ <p class="muted" style="font-size:14px">คำนวณจากผลที่ยืนยันแล้ว ${t.done}/${t.need} เกม · ชนะ 2 เสมอ 1 แพ้ 0 แล้วใช้ผลต่างสะสม${t.uneq?' · มีรายการได้ BYE จึงเรียงด้วยค่าเฉลี่ยต่อเกม':''}</p>`}
+function koLine(cat,id,a,b){const A=side(cat,a),B=side(cat,b),g=game(id),r=results()[id];const sc=k=>r?r[k]-10*(r['p'+k]||0):'–';const w=g?(g.w==='a'?A:g.w==='b'?B:null):null;
+ return`<div class="kl${w&&w===A?' w':''}"><span>${who(A,a)}</span><span class="n">${sc('a')}</span></div><div class="kl${w&&w===B?' w':''}"><span>${who(B,b)}</span><span class="n">${sc('b')}</span></div>`}
+V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
+ const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
+ let body='';
+ if(f==='A')body=stTable(o.t)+`<div class="ko"><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','RR1','RR2')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2 (สลับเริ่ม)</h4>${koLine(c,c+'-F2','RR2','RR1')}</div><div class="kg"><h4>สรุป</h4>${o.fin&&!o.fin.tie?`<p style="margin:0">ชนะเลิศ ${who(o.fin.win,'')}<br><span class="muted">${esc(o.fin.how)}</span></p>`:'<p class="muted" style="margin:0">รอผลรอบชิง 2 เกม · อันดับ 3 = ที่ 3 รอบพบกันหมด</p>'}</div></div>`;
+ else body=`<h3>สาย ก</h3>${stTable(o.tg)}<h3>สาย ข</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div></div>`;
+ const fl=o.flags.map(x=>`<p class="note">${esc(x)}</p>`).join('');
+ return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
+
+const FRAME={A:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
+ B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['16:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
+ B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
+V.schedule=()=>{const f=fmt(),d=S.ui.sday||(dayNow()===2?2:1),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat;
+ let ms=matches(f).filter(m=>m.day===d&&(!fc||m.cat===fc));
+ if(q)ms=ms.filter(m=>[side(m.cat,m.a),side(m.cat,m.b)].some(c=>c&&(c.toLowerCase().includes(q)||name(c).toLowerCase().includes(q))));
+ const ev=q?[]:(f==='A'?FRAME.A:FRAME['B'+d]).map(([t,a,b])=>({t,html:`<div class="ev"><b>${t}</b><div><b>${a}</b> ${b?'· '+b:''}</div></div>`}));
+ const slots=[...new Set(ms.map(m=>m.slot))].sort((a,b)=>a-b).map(s=>{const sm=ms.filter(m=>m.slot===s).sort((a,b)=>a.table-b.table),t=TIMES[f][s-1];
+  return{t,html:`<div class="slot"><div class="tm">${t}<small>ช่วงที่ ${s} · ${sm.length} โต๊ะ</small></div><div class="scroll"><table class="mt stack"><thead><tr><th class="n">โต๊ะ</th><th>ประเภท/รอบ</th><th>ฝ่ายเริ่มก่อน</th><th>ฝ่ายที่สอง</th><th>สถานะ</th></tr></thead><tbody>${sm.map(m=>{const[cls,lab]=mStatus(m);return`<tr><td class="n" data-l="โต๊ะ"><b>${m.table}</b></td><td data-l="ประเภท/รอบ"><span class="catb">${m.cat}</span> ${STAGE[m.stage]}${m.group?' '+GTH[m.group]:''}${m.round?' R'+m.round:''}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td data-l="สถานะ"><span class="st ${cls}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`}});
+ const all=[...ev,...slots].sort((a,b)=>a.t.localeCompare(b.t)).map(x=>x.html).join('');
+ return`<h2>ตารางการแข่งขัน · ${DLABEL[d]}</h2><p class="sub">ช่วงละ 60 นาที (เกมฝ่ายละ 22 นาที + บันทึกผลและเรียกตัว) · ${d===1?'MS · WS · XD':'MD · WD'} · พิมพ์ชื่อหรือรหัสเพื่อหาโต๊ะของตัวเอง</p>
+ <div class="row" style="margin-bottom:12px"><div class="seg" style="margin:0">${[1,2].map(x=>`<button type="button" data-sday="${x}" aria-pressed="${x===d}">${x===1?'8 ธ.ค.':'9 ธ.ค.'}</button>`).join('')}</div>
+ <select id="scat" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${CATS.filter(c=>(d===1)===['MS','WS','XD'].includes(c.k)).map(c=>`<option value="${c.k}"${fc===c.k?' selected':''}>${c.k} ${c.th}</option>`).join('')}</select>
+ <input id="q" type="search" placeholder="ค้นหาชื่อหรือรหัส" value="${esc(S.ui.q)}" aria-label="ค้นหาชื่อหรือรหัส"></div>${all||'<p class="muted">ไม่พบเกมที่ตรงกับคำค้น</p>'}`};
+
+V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,b)=>b.day-a.day||b.slot-a.slot||a.table-b.table).slice(0,80);
+ return`<h2>ผลล่าสุด</h2><p class="sub">เรียงจากช่วงเวลาล่าสุด · คะแนนหลังหักเวลาเกิน 10 คะแนน/นาที · ผลรอตรวจยังไม่นำไปคิดอันดับ</p><p class="row"><button class="btn sm" type="button" data-copy="res">คัดลอกผลวันนี้สำหรับ LINE</button></p>
+ <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],fa=r.a-10*(r.pa||0),fb=r.b-10*(r.pb||0);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${fa} – ${fb}</b>${r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${fa-fb>0?'+':''}${fa-fb}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
+
+/* ---------- copy text ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function copyText(kind){const f=fmt();let t='';
+ if(kind==='st'){const c=S.ui.cat,o=state()[c],tb=f==='A'?[o.t]:[o.tg,o.th];t=`ครอสเวิร์ด ราชมงคลอีสานเกมส์ 42\nอันดับ ${CAT[c].th} (${hm(new Date())} น.)\n`+tb.map((x,i)=>(f==='B'?`สาย ${i?'ข':'ก'}\n`:'')+x.rows.map(r=>`${r.rank}. ${r.code} ${name(r.code)} · ${r.pts} คะแนน · ผลต่าง ${r.spr>0?'+':''}${r.spr}`).join('\n')).join('\n')+'\n'+location.href.split('#')[0]}
+ if(kind==='res'){const d=dayNow()===2?2:1;t=`ผลการแข่งขันครอสเวิร์ด ${DLABEL[d]}\n`+matches(f).filter(m=>m.day===d&&game(m.id)).map(m=>{const g=game(m.id);return`${m.id} ${side(m.cat,m.a)} ${g.fa} – ${g.fb} ${side(m.cat,m.b)}`}).join('\n')+'\n(ผลไม่เป็นทางการจนกว่าพ้นระยะประท้วง)\n'+location.href.split('#')[0]}
+ navigator.clipboard?.writeText(t).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ในหน้านี้'))}
+
+/* ---------- render & events ---------- */
+function refresh(){CACHE=null;render()}
+function render(){const v=S.view;document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const m=$('#mode');
+ if(DEMO){m.className='chip demo';m.textContent='ข้อมูลตัวอย่าง'}
+ else if(S.loading){m.className='chip demo';m.textContent='กำลังเชื่อมต่อ…'}
+ else if(S.ok){m.className='chip live';m.textContent='ข้อมูลจริง · เชื่อมต่อแล้ว'}
+ else{m.className='chip off';m.textContent=S.last?'เชื่อมต่อไม่ได้ · แสดงข้อมูลล่าสุด':'เชื่อมต่อไม่ได้'}
+ $('#upd').textContent=S.last?hms(S.last):'--:--:--';
+ let banner='';
+ if(DEMO)banner=`<p class="note">หน้านี้แสดง<b>ข้อมูลตัวอย่าง</b> (ชื่อและคะแนนสมมุติ เวลาจำลอง 9 ธ.ค. 11:50 น.) · ใส่รหัส Google Sheets ในไฟล์ index.html เพื่อแสดงผลจริง</p>`;
+ else if(!S.ok&&!S.loading&&!S.last)banner=`<p class="note">อ่านข้อมูลจาก Google Sheets ไม่ได้ (${esc(S.err)}) · ตรวจว่าชีตแชร์แบบ “ทุกคนที่มีลิงก์ดูได้” และมีแท็บชื่อ Config, Entries, Results</p>`;
+ if(S.notice)banner+=`<p class="note info">${esc(S.notice)}</p>`;
+ const sy=scrollY,ae=document.activeElement?.id;$('#view').innerHTML=banner+(V[v]||V.medals)();if(ae&&$('#'+ae)){const el=$('#'+ae);el.focus();if(el.setSelectionRange&&el.type==='search')el.setSelectionRange(el.value.length,el.value.length)}scrollTo(0,sy)}
+function route(){const h=location.hash.slice(1);S.view=V[h]?h:'medals';render()}
+addEventListener('hashchange',route);
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cat){S.ui.cat=d.cat;render()}else if(d.sday){S.ui.sday=+d.sday;S.ui.scat='';render()}else if(d.copy)copyText(d.copy)});
+$('#view').addEventListener('change',e=>{if(e.target.id==='scat'){S.ui.scat=e.target.value;render()}});
+$('#view').addEventListener('input',e=>{if(e.target.id==='q'){S.ui.q=e.target.value;render()}});
+const ROT=['medals','live','standings'];
+function setTV(on){S.tv=on;document.documentElement.classList.toggle('tv',on);$('#tvBtn').textContent=on?'ออกจากโหมดจอใหญ่':'โหมดจอใหญ่'}
+$('#tvBtn').addEventListener('click',()=>{setTV(!S.tv);try{S.tv?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch(e){}});
+if(Q.has('tv'))setTV(true);
+setInterval(()=>{if(!S.tv)return;S.tvI++;const v=ROT[S.tvI%ROT.length];if(v==='standings')S.ui.cat=CATS[Math.floor(S.tvI/ROT.length)%5].k;location.hash=v},15000);
+$('#qrBtn').addEventListener('click',async()=>{const url=location.href.split('#')[0].replace(/[?&](src|demo)=[^&]*/g,'');$('#qrUrl').textContent=url;$('#qrDlg').showModal();
+ if(!window.QRCode){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}).catch(()=>{})}
+ const box=$('#qrbox');box.innerHTML='';if(window.QRCode)new QRCode(box,{text:url,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});else box.textContent='โหลดตัวสร้าง QR ไม่ได้'});
+
+/* ---------- Google Sheets loader ---------- */
+function parseCSV(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return rows.map(r=>r.map(x=>x.trim()))}
+async function sheet(name){const url=SRC?`${SRC.replace(/\/$/,'')}/${name}.csv?t=${Date.now()}`:`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&t=${Date.now()}`;
+ const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(name+' HTTP '+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error('ชีตไม่ได้แชร์สาธารณะ');const rows=parseCSV(t);rows.hdr=(rows[0]||[]).map(h=>h.trim());return rows}
+const num=v=>{const s=String(v??'').replace(/[,\s]/g,'');return /^-?\d+(\.0+)?$/.test(s)?Math.round(+s):null};
+const yes=v=>/^(ใช่|yes|y|true|1|✔|✓|เป็นทางการ)/i.test(String(v||'').trim());
+function readConfig(rows){const c={format:'A',official:{}},kv={};for(const[k,v]of rows)if(k)kv[k.trim().toLowerCase()]=v||'';
+ if(/b/i.test(kv.format||''))c.format='B';for(const x of CATS)c.official[x.k]=yes(kv['official_'+x.k.toLowerCase()]);return{c,notice:(kv.notice||'').trim()}}
+function readEntries(rows){const out={};for(const r of rows){const code=String(r[0]||'').toUpperCase().replace(/\s/g,'');const m=code.match(/^(MS|WS|MD|WD|XD)-(NMA|SKN|KKN|SRN)-0?([12])$/);if(!m)continue;
+  const n1=(r[3]||'').trim(),n2=(r[4]||'').trim();const pa=num(r[5]);let pb=String(r[6]||'').trim().toUpperCase().replace('ก','G').replace('ข','H').replace(/\s/g,'');if(!/^[GH][1-4]$/.test(pb))pb=null;
+  const c=`${m[1]}-${m[2]}-0${m[3]}`;out[c]={code:c,cat:m[1],campus:m[2],names:[n1,n2].filter(Boolean).join(' / '),posA:pa>=1&&pa<=8?pa:null,posB:pb}}return out}
+function readResults(rows,hdr){/* หาคอลัมน์จากหัวตาราง ถ้าไม่พบใช้ตำแหน่งมาตรฐาน H I J K L */
+ const ix=(re,d)=>{const i=hdr.findIndex(h=>re.test(h));return i<0?d:i};
+ const cA=ix(/^คะแนนฝ่ายเริ่ม/,7),cB=ix(/^คะแนนฝ่ายที่สอง/,8),cPA=ix(/^เกินเวลาฝ่ายเริ่ม/,9),cPB=ix(/^เกินเวลาฝ่ายที่สอง/,10),cS=ix(/^สถานะ/,11);
+ const out={};for(const r of rows){const id=String(r[0]||'').toUpperCase().trim();const a=num(r[cA]),b=num(r[cB]);if(!id||a===null||b===null)continue;
+  out[id]={a,b,pa:num(r[cPA])||0,pb:num(r[cPB])||0,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
+async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
+  S.config=c;S.notice=notice;S.entries=readEntries(en.slice(1));S.results=readResults(rs.slice(1),rs.hdr);S.ok=true;S.err='';S.last=new Date()}
+ catch(e){S.ok=false;S.err=e.message||String(e)}S.loading=false;
+ if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()}
+
+/* ---------- demo data (ชื่อและคะแนนสมมุติ) ---------- */
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeDemo(f){const r=rng('cw42-demo-'+f),M=['กิตติพงษ์','ณัฐวุฒิ','ภูมิพัฒน์','ศุภกร','ธีรภัทร','วรเมธ','อนุชา','ชยพล','ปิยะพงษ์','สิทธิชัย','จิรายุ','ธนากร','พงศกร','อัครพล','ภาณุวัฒน์','ณัฐกิตติ์'],W=['ปิยธิดา','ณัฐนันท์','กมลชนก','สุภาวดี','อรอุมา','พิชชาภา','ธิดารัตน์','ชนิกานต์','วรรณวิสา','ศศิประภา','กัญญาณัฐ','นภัสสร','เบญญาภา','รัชนีกร','ปาริฉัตร','จุฑามาศ'];
+ const en={};let mi=0,wi=0;const nm=g=>g==='m'?M[mi++%16]:W[wi++%16];
+ for(const c of CATS)for(const cp of CODES)for(const n of['01','02']){const code=`${c.k}-${cp}-${n}`;const names=c.k==='MS'||c.k==='MD'?[nm('m')].concat(c.pair?[nm('m')]:[]):c.k==='XD'?[nm('m'),nm('w')]:[nm('w')].concat(c.pair?[nm('w')]:[]);en[code]={code,cat:c.k,campus:cp,names:names.join(' / ')}}
+ for(const c of CATS){if(f==='A'){const sets=shuffle(['A','B','C','D'],r);CODES.forEach((cp,i)=>{const odd=r()<.5,b=2*'ABCD'.indexOf(sets[i]);en[`${c.k}-${cp}-01`].posA=b+(odd?1:2);en[`${c.k}-${cp}-02`].posA=b+(odd?2:1)})}
+  else{const pg=shuffle([1,2,3,4],r),ph=shuffle([1,2,3,4],r);CODES.forEach((cp,i)=>{const g=r()<.5?'01':'02',h=g==='01'?'02':'01';en[`${c.k}-${cp}-${g}`].posB='G'+pg[i];en[`${c.k}-${cp}-${h}`].posB='H'+ph[i]})}}
+ S.entries=en;S.config={format:f,official:{MS:true,WS:true}};S.results={};CACHE=null;
+ const nowD=new Date(2026,11,9,11,50),res={},ms=matches(f).slice().sort((a,b)=>a.day-b.day||a.slot-b.slot);
+ for(const m of ms){const t0=slotDate(m.day,m.time),end=new Date(+t0+3600e3);if(t0>nowD)continue;let a=Math.round(300+r()*220),b=Math.round(300+r()*220);if(a===b)b-=7;const pa=r()<.06?1:0;
+  const late=end>nowD;if(late&&r()<.5)continue;res[m.id]={a,b,pa,pb:0,status:late?'pending':'confirmed'};S.results=res;CACHE=null}
+ S.results=res;S.demo={now:nowD};S.ok=true;S.loading=false;S.last=new Date()}
+
+/* ---------- start ---------- */
+if(DEMO){makeDemo(Q.get('format')==='B'?'B':'A');route();setInterval(()=>{S.demo.now=new Date(+S.demo.now+30000);S.last=new Date();if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()},30000)}
+else{route();load();setInterval(load,REFRESH*1000)}
+}
+</script>
+</body>
+</html>
