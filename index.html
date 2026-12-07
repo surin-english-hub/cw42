@@ -196,6 +196,10 @@ function buildSched(){
  for(const[c,o]of Object.entries(BG))for(const g of['G','H'])o[g].forEach(([s,t],r)=>GP[r].forEach(([a,b],i)=>B.push([`${c}-${g}${r+1}-${i+1}`,o.d,s,t+i,'GR',g+a,g+b])));
  const KO={MS:[1,[4,9],[4,10],[5,9],[5,10],[6,9]],WS:[1,[5,5],[5,6],[6,10],[6,5],[7,9]],XD:[1,[5,1],[5,2],[6,1],[6,6],[7,10]],MD:[2,[4,9],[4,10],[5,9],[5,1],[6,9]],WD:[2,[4,1],[4,2],[5,10],[5,5],[6,10]]};
  for(const[c,[d,sf1,sf2,f1,br,f2]]of Object.entries(KO))B.push([c+'-SF1',d,...sf1,'SF','G1st','H2nd'],[c+'-SF2',d,...sf2,'SF','H1st','G2nd'],[c+'-F1',d,...f1,'F','SF1W','SF2W'],[c+'-BR',d,...br,'BR','SF1L','SF2L'],[c+'-F2',d,...f2,'F','SF2W','SF1W']);
+ // มติ 7 ธ.ค.: วันที่ 8 ธ.ค. แข่งประเภทคู่ (MD · WD · XD) วันที่ 9 ธ.ค. แข่งประเภทเดี่ยว (MS · WS)
+ // ตารางที่ตรวจแล้วคงเดิมทุกช่อง เพียงสลับประเภท MS↔MD และ WS↔WD
+ const SW={MS:'MD',MD:'MS',WS:'WD',WD:'WS'};
+ for(const r of[...A,...B]){const k=r[0].slice(0,2);if(SW[k])r[0]=SW[k]+r[0].slice(2)}
  return{A,B};
 }
 const SCHED=buildSched();window.__SCHED=SCHED;
@@ -340,7 +344,7 @@ const FRAME={A1:[['08:00','รายงานตัวนักกีฬา','�
  A2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['16:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
-const DAYOF={MS:1,WS:1,XD:1,MD:2,WD:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'};
+const DAYOF={MD:1,WD:1,XD:1,MS:2,WS:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'};
 V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DAYOF[fc]:(S.ui.sday||(new Date(Date.now()+NOW0)<slotDate(2,'00:00')?1:2));
  // ค้นหาชื่อ/รหัส = ค้นทั้งสองวัน · ไม่ค้นหา = แสดงเฉพาะวันที่เลือก
  let ms=matches(f).filter(m=>(q||m.day===d)&&(!fc||m.cat===fc));
@@ -351,9 +355,9 @@ V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DA
   return{k:day+'|'+t,html:`<div class="slot"><div class="tm">${t}<small>${q?DSHORT[day]+' · ':''}ช่วงที่ ${s} · ${sm.length} โต๊ะ</small></div><div class="scroll"><table class="mt stack"><thead><tr><th class="n">โต๊ะ</th><th>ประเภท/รอบ</th><th>ฝ่ายเริ่มก่อน</th><th>ฝ่ายที่สอง</th><th>สถานะ</th></tr></thead><tbody>${sm.map(m=>{const[cls,lab]=mStatus(m);return`<tr><td class="n" data-l="โต๊ะ"><b>${m.table}</b></td><td data-l="ประเภท/รอบ"><span class="catb">${m.cat}</span> ${STAGE[m.stage]}${m.group?' '+GTH[m.group]:''}${m.round?' R'+m.round:''}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td data-l="สถานะ"><span class="st ${cls}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`}});
  const all=[...ev,...slots].sort((a,b)=>a.k.localeCompare(b.k)).map(x=>x.html).join('');
  const head=q?`<h2>ค้นหา “${esc(S.ui.q.trim())}” · ทั้งสองวัน</h2><p class="sub">พบ ${ms.length} เกม · ลบคำค้นเพื่อกลับไปดูตารางรายวัน</p>`
-  :`<h2>ตารางการแข่งขัน · ${DLABEL[d]}</h2><p class="sub">ห้อง คทจ.2306 · โต๊ะแข่ง 10 โต๊ะ มีนาฬิกาจับเวลาทุกโต๊ะ · ช่วงละ 60 นาที (เกมฝ่ายละ 22 นาที + บันทึกผลและเรียกตัว) · ${d===1?'วันนี้แข่ง MS บุคคลชาย · WS บุคคลหญิง · XD คู่ผสม':'วันนี้แข่ง MD คู่ชาย · WD คู่หญิง'} · พิมพ์ชื่อหรือรหัสเพื่อหาโต๊ะของตัวเอง</p>`;
+  :`<h2>ตารางการแข่งขัน · ${DLABEL[d]}</h2><p class="sub">ห้อง คทจ.2306 · โต๊ะแข่ง 10 โต๊ะ มีนาฬิกาจับเวลาทุกโต๊ะ · ช่วงละ 60 นาที (เกมฝ่ายละ 22 นาที + บันทึกผลและเรียกตัว) · ${d===1?'วันนี้แข่ง MD คู่ชาย · WD คู่หญิง · XD คู่ผสม':'วันนี้แข่ง MS บุคคลชาย · WS บุคคลหญิง'} · พิมพ์ชื่อหรือรหัสเพื่อหาโต๊ะของตัวเอง</p>`;
  return`${head}
- <div class="row" style="margin-bottom:12px"><div class="seg" style="margin:0">${[1,2].map(x=>`<button type="button" data-sday="${x}" aria-pressed="${!q&&x===d}">${DSHORT[x]} · ${x===1?'MS WS XD':'MD WD'}</button>`).join('')}</div>
+ <div class="row" style="margin-bottom:12px"><div class="seg" style="margin:0">${[1,2].map(x=>`<button type="button" data-sday="${x}" aria-pressed="${!q&&x===d}">${DSHORT[x]} · ${x===1?'MD WD XD':'MS WS'}</button>`).join('')}</div>
  <select id="scat" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${CATS.map(c=>`<option value="${c.k}"${fc===c.k?' selected':''}>${c.k} ${c.th} (${DSHORT[DAYOF[c.k]]})</option>`).join('')}</select>
  <input id="q" type="search" placeholder="ค้นหาชื่อหรือรหัส (ทั้งสองวัน)" value="${esc(S.ui.q)}" aria-label="ค้นหาชื่อหรือรหัส"></div>${all||'<p class="muted">ไม่พบเกมที่ตรงกับคำค้น</p>'}`};
 
