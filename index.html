@@ -22,7 +22,7 @@ window.CW42 = { SHEET_ID: '1vSMkfdzlYE4fMEGxg4uf9a6k2XfJXu_h3zRDf69LVcU', REFRES
 --ok:light-dark(#0f7a46,#4cc98b);--okBg:light-dark(#e3f5eb,#12301f);--warn:light-dark(#a24f00,#f0a24a);--warnBg:light-dark(#fff1de,#3a2610);
 --play:light-dark(#1f45a8,#8fa8ff);--playBg:light-dark(#e6ecfb,#1a2547);
 --gold:#d4a017;--silver:#a7adb6;--bronze:#b06a35;
---KKN:light-dark(#d9560f,#ff9a4d);--SKN:light-dark(#c8197a,#ff6fb3);--NMA:light-dark(#1f45a8,#86a0ff);--SRN:light-dark(#12884a,#45d282)}
+--KKC:light-dark(#d9560f,#ff9a4d);--SKC:light-dark(#c8197a,#ff6fb3);--NMA:light-dark(#1f45a8,#86a0ff);--SRN:light-dark(#12884a,#45d282)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4,.tabs a,.btn,th,.seg button{font-family:Prompt,Sarabun,sans-serif}
@@ -172,7 +172,7 @@ html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
 /* ---------- fixed competition model (ตรวจด้วยสคริปต์แล้ว) ---------- */
 const CATS=[{k:'MS',th:'บุคคลชาย',en:"Men's Singles",pair:0},{k:'WS',th:'บุคคลหญิง',en:"Women's Singles",pair:0},{k:'XD',th:'คู่ผสม',en:'Mixed Doubles',pair:1},{k:'MD',th:'คู่ชาย',en:"Men's Doubles",pair:1},{k:'WD',th:'คู่หญิง',en:"Women's Doubles",pair:1}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
-const CAMP={KKN:'ขอนแก่น',NMA:'นครราชสีมา',SKN:'สกลนคร',SRN:'สุรินทร์'};
+const CAMP={KKC:'ขอนแก่น',NMA:'นครราชสีมา',SKC:'สกลนคร',SRN:'สุรินทร์'};
 const CODES=Object.keys(CAMP);
 const DATES={1:[2026,11,8],2:[2026,11,9]};
 const DLABEL={1:'วันจันทร์ที่ 8 ธ.ค. 2569',2:'วันอังคารที่ 9 ธ.ค. 2569'};
@@ -419,9 +419,9 @@ const num=v=>{const s=String(v??'').replace(/[,\s]/g,'');return /^-?\d+(\.0+)?$/
 const yes=v=>/^(ใช่|yes|y|true|1|✔|✓|เป็นทางการ)/i.test(String(v||'').trim());
 function readConfig(rows){const c={format:'B',official:{}},kv={};for(const[k,v]of rows)if(k)kv[k.trim().toLowerCase()]=v||'';
  if(/^\s*a\s*$/i.test(kv.format||''))c.format='A';for(const x of CATS)c.official[x.k]=yes(kv['official_'+x.k.toLowerCase()]);return{c,notice:(kv.notice||'').trim()}}
-function readEntries(rows){const out={};for(const r of rows){const code=String(r[0]||'').toUpperCase().replace(/\s/g,'');const m=code.match(/^(MS|WS|MD|WD|XD)-(NMA|SKN|KKN|SRN)-0?([12])$/);if(!m)continue;
+function readEntries(rows){const out={};for(const r of rows){const code=String(r[0]||'').toUpperCase().replace(/\s/g,'');const m=code.match(/^(MS|WS|MD|WD|XD)-(NMA|SKN|KKN|SKC|KKC|SRN)-0?([12])$/);if(!m)continue;
   const n1=(r[3]||'').trim(),n2=(r[4]||'').trim();const pa=num(r[5]);let pb=String(r[6]||'').trim().toUpperCase().replace('ก','G').replace('ข','H').replace(/\s/g,'').replace(/^A(?=[1-4]$)/,'G').replace(/^B(?=[1-4]$)/,'H');if(!/^[GH][1-4]$/.test(pb))pb=null;
-  const c=`${m[1]}-${m[2]}-0${m[3]}`;out[c]={code:c,cat:m[1],campus:m[2],names:[n1,n2].filter(Boolean).join(' / '),posA:pa>=1&&pa<=8?pa:null,posB:pb}}return out}
+  const cp=({KKN:'KKC',SKN:'SKC'})[m[2]]||m[2];const c=`${m[1]}-${cp}-0${m[3]}`;out[c]={code:c,cat:m[1],campus:m[2],names:[n1,n2].filter(Boolean).join(' / '),posA:pa>=1&&pa<=8?pa:null,posB:pb}}return out}
 function readResults(rows,hdr){/* หาคอลัมน์จากหัวตาราง ถ้าไม่พบใช้ตำแหน่งมาตรฐาน H I J K L */
  const ix=(re,d)=>{const i=hdr.findIndex(h=>re.test(h));return i<0?d:i};
  const cA=ix(/^คะแนนฝ่ายเริ่ม/,7),cB=ix(/^คะแนนฝ่ายที่สอง/,8),cPA=ix(/^เกินเวลาฝ่ายเริ่ม/,9),cPB=ix(/^เกินเวลาฝ่ายที่สอง/,10),cS=ix(/^สถานะ/,11),cF=ix(/^ปรับแพ้/,-1);
