@@ -241,7 +241,13 @@ function phLabel(ph){
 }
 
 /* ---------- scoring engine (เหมือนศูนย์ผลเดิม) ---------- */
-function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;const fa=r.a-10*(r.pa||0),fb=r.b-10*(r.pb||0);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
+/* มติ 7 ธ.ค.: ใช้เวลาเกิน 27 นาที (นาฬิกา -5:00) ปรับแพ้เกมนั้น
+   คิดคะแนนตามแนว NASPA ข้อ 5.G: ฝ่ายที่ถูกปรับแพ้ถูกหักเต็มเพดาน (5 นาที = 50 คะแนน)
+   ถ้าอีกฝ่ายยังคะแนนน้อยกว่า ให้ปรับคะแนนอีกฝ่ายเป็นชนะ 1 คะแนน */
+function adj(r){let fa=r.a-10*Math.min(r.pa||0,5),fb=r.b-10*Math.min(r.pb||0,5);
+ if(r.ff==='a'){fa=r.a-50;if(fb<=fa)fb=fa+1}else if(r.ff==='b'){fb=r.b-50;if(fa<=fb)fa=fb+1}
+ return{fa,fb}}
+function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
 function posMap(cat){const f=fmt(),m={};for(const e of Object.values(entries())){if(e.cat!==cat)continue;const p=f==='A'?(e.posA?'P'+e.posA:null):e.posB;if(p)m[p]=e.code}return m}
 function table(cat,grp,ctx){
  const f=fmt(),pm=ctx.pm,rows={};
@@ -282,11 +288,12 @@ function state(){
   out[cat]=o}
  return CACHE=out;
 }
-const side=(cat,ph)=>state()[cat].ph[ph]||null;
+function isBye(cat,ph){if(fmt()!=='B'||!/^[GH][1-4]$/.test(ph||''))return false;const pm=state()[cat].pm;if(pm[ph])return false;return Object.keys(pm).filter(k=>k[0]===ph[0]).length>=3}
+const side=(cat,ph)=>state()[cat].ph[ph]||(isBye(cat,ph)?'BYE':null);
 function name(code){const e=entries()[code];return e?e.names:''}
 function campusOf(code){return code?code.split('-')[1]:''}
-function who(code,ph){return code?`<span class="cp"><i style="background:var(--${campusOf(code)})"></i>${esc(code)}</span> <span class="nm">${esc(name(code))}</span>`:`<span class="muted">${esc(phLabel(ph))}</span>`}
-function mStatus(m){const r=results()[m.id];if(r&&r.status==='confirmed')return['ok','ยืนยันแล้ว ✔'];if(r)return['wait','รอตรวจ ⚠'];const t0=slotDate(m.day,m.time),n=now();if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล'];return['idle','รอแข่ง']}
+function who(code,ph){if(code==='BYE')return'<span class="muted">BYE (ไม่มีคู่แข่ง)</span>';return code?`<span class="cp"><i style="background:var(--${campusOf(code)})"></i>${esc(code)}</span> <span class="nm">${esc(name(code))}</span>`:`<span class="muted">${esc(phLabel(ph))}</span>`}
+function mStatus(m){if(side(m.cat,m.a)==='BYE'||side(m.cat,m.b)==='BYE')return['idle','BYE'];const r=results()[m.id];if(r&&r.status==='confirmed')return['ok','ยืนยันแล้ว ✔'];if(r)return['wait','รอตรวจ ⚠'];const t0=slotDate(m.day,m.time),n=now();if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล'];return['idle','รอแข่ง']}
 function medals(){const t={};for(const c of CODES)t[c]={c,g:0,s:0,b:0};for(const o of Object.values(state())){if(o.status==='pending')continue;t[campusOf(o.med.g)].g++;t[campusOf(o.med.s)].s++;t[campusOf(o.med.b)].b++}
  return Object.values(t).sort((x,y)=>y.g-x.g||y.s-x.s||y.b-x.b||x.c.localeCompare(y.c))}
 function dayNow(){const n=now();for(const d of[1,2]){const[y,m,dd]=DATES[d];if(n.getFullYear()===y&&n.getMonth()===m&&n.getDate()===dd)return d}return n<slotDate(1,'00:00')?0:3}
@@ -298,7 +305,7 @@ const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำ�
 <h4>วิทยาเขต</h4><dl>${CODES.map(k=>`<div><dt class="cp" style="background:var(--${k})">${k}</dt><dd>วิทยาเขต${CAMP[k]}${k==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</dd></div>`).join('')}</dl>
 <h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
 <h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย A · <code>H</code> = สาย B · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
-<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง ได้พักรอบนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
+<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง ได้พักรอบนั้น</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
  const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
@@ -318,7 +325,7 @@ V.live=()=>{const f=fmt(),n=now();let d=dayNow();
  const nxt=slots.find(s=>slotDate(d,TM(f,d,s))>n);const show=cur||nxt||slots[slots.length-1];const showSet=cur?curs:[show];
  const cm=ms.filter(m=>showSet.includes(m.slot)).sort((a,b)=>a.table-b.table);const t0=slotDate(d,TM(f,d,show));
  const done=ms.filter(m=>results()[m.id]?.status==='confirmed').length;
- const tiles=cm.map(m=>{const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b);const sc=k=>r?(r[k]-10*(r['p'+k]||0)):'';
+ const tiles=cm.map(m=>{const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b);const sc=k=>r?adj(r)[k==='a'?'fa':'fb']:'';
   return`<div class="tb"><div class="hd"><span class="no">โต๊ะ ${m.table}</span><span class="st ${cls}">${lab}</span></div><div><span class="catb">${m.cat}</span> <span class="muted" style="font-size:13px">${STAGE[m.stage]}${m.group?' สาย '+GTH[m.group]:''}${m.round?' รอบ '+m.round:''} · ${esc(m.id)}</span></div>
   <div class="sd"><span>${who(A,m.a)}<span class="first">เริ่ม</span></span><span class="sc">${sc('a')}</span></div><div class="sd"><span>${who(B,m.b)}</span><span class="sc">${sc('b')}</span></div></div>`}).join('');
  const left=cur?Math.max(0,Math.round((+t0+3600e3-n)/60000)):null;
@@ -363,7 +370,7 @@ V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DA
 
 V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,b)=>b.day-a.day||b.slot-a.slot||a.table-b.table).slice(0,80);
  return`<h2>ผลล่าสุด</h2><p class="sub">เรียงจากช่วงเวลาล่าสุด · คะแนนหลังหักเวลาเกิน 10 คะแนน/นาที · ผลรอตรวจยังไม่นำไปคิดอันดับ</p><p class="row"><button class="btn sm" type="button" data-copy="res">คัดลอกผลวันนี้สำหรับ LINE</button></p>
- <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],fa=r.a-10*(r.pa||0),fb=r.b-10*(r.pb||0);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${fa} – ${fb}</b>${r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${fa-fb>0?'+':''}${fa-fb}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
+ <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],{fa,fb}=adj(r);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${fa} – ${fb}</b>${r.ff?' <small class="muted">ปรับแพ้เกินเวลา</small>':r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${fa-fb>0?'+':''}${fa-fb}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
 
 /* ---------- copy text ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -417,9 +424,10 @@ function readEntries(rows){const out={};for(const r of rows){const code=String(r
   const c=`${m[1]}-${m[2]}-0${m[3]}`;out[c]={code:c,cat:m[1],campus:m[2],names:[n1,n2].filter(Boolean).join(' / '),posA:pa>=1&&pa<=8?pa:null,posB:pb}}return out}
 function readResults(rows,hdr){/* หาคอลัมน์จากหัวตาราง ถ้าไม่พบใช้ตำแหน่งมาตรฐาน H I J K L */
  const ix=(re,d)=>{const i=hdr.findIndex(h=>re.test(h));return i<0?d:i};
- const cA=ix(/^คะแนนฝ่ายเริ่ม/,7),cB=ix(/^คะแนนฝ่ายที่สอง/,8),cPA=ix(/^เกินเวลาฝ่ายเริ่ม/,9),cPB=ix(/^เกินเวลาฝ่ายที่สอง/,10),cS=ix(/^สถานะ/,11);
+ const cA=ix(/^คะแนนฝ่ายเริ่ม/,7),cB=ix(/^คะแนนฝ่ายที่สอง/,8),cPA=ix(/^เกินเวลาฝ่ายเริ่ม/,9),cPB=ix(/^เกินเวลาฝ่ายที่สอง/,10),cS=ix(/^สถานะ/,11),cF=ix(/^ปรับแพ้/,-1);
  const out={};for(const r of rows){const id=String(r[0]||'').toUpperCase().trim();const a=num(r[cA]),b=num(r[cB]);if(!id||a===null||b===null)continue;
-  out[id]={a,b,pa:num(r[cPA])||0,pb:num(r[cPB])||0,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
+  const pa=num(r[cPA])||0,pb=num(r[cPB])||0,fv=cF>=0?String(r[cF]||''):'';const ff=/เริ่ม/.test(fv)||pa>5?'a':/สอง/.test(fv)||pb>5?'b':null;
+   out[id]={a,b,pa,pb,ff,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
 async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
   S.config=c;S.notice=notice;S.entries=readEntries(en.slice(1));S.results=readResults(rs.slice(1),rs.hdr);S.ok=true;S.err='';S.last=new Date()}
  catch(e){S.ok=false;S.err=e.message||String(e)}S.loading=false;
