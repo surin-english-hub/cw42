@@ -179,7 +179,7 @@ const DLABEL={1:'วันจันทร์ที่ 8 ธ.ค. 2569',2:'วั
 const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],
  A1:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','15:45','16:30','16:45','17:45','18:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30']};
 const STAGE={RR:'พบกันหมด',GR:'รอบแบ่งสาย',SF:'รองชนะเลิศ',F:'ชิงชนะเลิศ',BR:'ชิงอันดับ 3'};
-const GTH={G:'ก',H:'ข'};
+const GTH={G:'A',H:'B'}; // มติ 7 ธ.ค.: ใช้แบบ B แบ่งสาย A / B (รหัสภายในยังเป็น G/H)
 const TM=(f,d,s)=>(TIMES[f+d]||TIMES[f])[s-1];
 function buildSched(){
  const A=[],B=[];
@@ -215,7 +215,7 @@ const SRC=Q.get('src');            // ทดสอบ: โฟลเดอร์ 
 const DEMO=Q.has('demo')||(!SHEET_ID&&!SRC);
 const REFRESH=Math.max(15,+(Q.get('refresh')||window.CW42.REFRESH_SEC||30));
 
-const S={entries:{},results:{},config:{format:'A',official:{}},notice:'',last:null,ok:null,err:'',loading:true,view:'medals',
+const S={entries:{},results:{},config:{format:'B',official:{}},notice:'',last:null,ok:null,err:'',loading:true,view:'medals',
  ui:{cat:'MS',sday:0,scat:'',q:''},tv:false,tvI:0,demo:null};
 
 /* ---------- schedule model ---------- */
@@ -237,7 +237,7 @@ const entries=()=>S.entries,results=()=>S.results,config=()=>S.config;
 function phLabel(ph){
  if(/^P\d$/.test(ph))return'ตำแหน่ง '+ph[1];
  if(/^[GH]\d$/.test(ph))return'สาย '+GTH[ph[0]]+' ตำแหน่ง '+ph[1];
- return{RR1:'อันดับ 1 รอบพบกันหมด',RR2:'อันดับ 2 รอบพบกันหมด',G1st:'ที่ 1 สาย ก',G2nd:'ที่ 2 สาย ก',H1st:'ที่ 1 สาย ข',H2nd:'ที่ 2 สาย ข',SF1W:'ผู้ชนะรองฯ คู่ 1',SF2W:'ผู้ชนะรองฯ คู่ 2',SF1L:'ผู้แพ้รองฯ คู่ 1',SF2L:'ผู้แพ้รองฯ คู่ 2'}[ph]||ph;
+ return{RR1:'อันดับ 1 รอบพบกันหมด',RR2:'อันดับ 2 รอบพบกันหมด',G1st:'ที่ 1 สาย A',G2nd:'ที่ 2 สาย A',H1st:'ที่ 1 สาย B',H2nd:'ที่ 2 สาย B',SF1W:'ผู้ชนะรองฯ คู่ 1',SF2W:'ผู้ชนะรองฯ คู่ 2',SF1L:'ผู้แพ้รองฯ คู่ 1',SF2L:'ผู้แพ้รองฯ คู่ 2'}[ph]||ph;
 }
 
 /* ---------- scoring engine (เหมือนศูนย์ผลเดิม) ---------- */
@@ -297,7 +297,7 @@ const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำ�
 <h4>ประเภทการแข่งขัน</h4><dl>${CATS.map(c=>`<div><dt>${c.k}</dt><dd>${c.th} <small class="muted">${c.en}</small></dd></div>`).join('')}</dl>
 <h4>วิทยาเขต</h4><dl>${CODES.map(k=>`<div><dt class="cp" style="background:var(--${k})">${k}</dt><dd>วิทยาเขต${CAMP[k]}${k==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</dd></div>`).join('')}</dl>
 <h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
-<h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย ก · <code>H</code> = สาย ข · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
+<h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย A · <code>H</code> = สาย B · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
 <h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง ได้พักรอบนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
@@ -336,7 +336,7 @@ V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
  let body='';
  if(f==='A')body=stTable(o.t)+`<div class="ko"><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','RR1','RR2')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2 (สลับเริ่ม)</h4>${koLine(c,c+'-F2','RR2','RR1')}</div><div class="kg"><h4>สรุป</h4>${o.fin&&!o.fin.tie?`<p style="margin:0">ชนะเลิศ ${who(o.fin.win,'')}<br><span class="muted">${esc(o.fin.how)}</span></p>`:'<p class="muted" style="margin:0">รอผลรอบชิง 2 เกม · อันดับ 3 = ที่ 3 รอบพบกันหมด</p>'}</div></div>`;
- else body=`<h3>สาย ก</h3>${stTable(o.tg)}<h3>สาย ข</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div></div>`;
+ else body=`<h3>สาย A</h3>${stTable(o.tg)}<h3>สาย B</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div></div>`;
  const fl=o.flags.map(x=>`<p class="note">${esc(x)}</p>`).join('');
  return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
 
@@ -410,10 +410,10 @@ async function sheet(name){const url=SRC?`${SRC.replace(/\/$/,'')}/${name}.csv?t
  const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(name+' HTTP '+r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error('ชีตไม่ได้แชร์สาธารณะ');const rows=parseCSV(t);rows.hdr=(rows[0]||[]).map(h=>h.trim());return rows}
 const num=v=>{const s=String(v??'').replace(/[,\s]/g,'');return /^-?\d+(\.0+)?$/.test(s)?Math.round(+s):null};
 const yes=v=>/^(ใช่|yes|y|true|1|✔|✓|เป็นทางการ)/i.test(String(v||'').trim());
-function readConfig(rows){const c={format:'A',official:{}},kv={};for(const[k,v]of rows)if(k)kv[k.trim().toLowerCase()]=v||'';
- if(/b/i.test(kv.format||''))c.format='B';for(const x of CATS)c.official[x.k]=yes(kv['official_'+x.k.toLowerCase()]);return{c,notice:(kv.notice||'').trim()}}
+function readConfig(rows){const c={format:'B',official:{}},kv={};for(const[k,v]of rows)if(k)kv[k.trim().toLowerCase()]=v||'';
+ if(/^\s*a\s*$/i.test(kv.format||''))c.format='A';for(const x of CATS)c.official[x.k]=yes(kv['official_'+x.k.toLowerCase()]);return{c,notice:(kv.notice||'').trim()}}
 function readEntries(rows){const out={};for(const r of rows){const code=String(r[0]||'').toUpperCase().replace(/\s/g,'');const m=code.match(/^(MS|WS|MD|WD|XD)-(NMA|SKN|KKN|SRN)-0?([12])$/);if(!m)continue;
-  const n1=(r[3]||'').trim(),n2=(r[4]||'').trim();const pa=num(r[5]);let pb=String(r[6]||'').trim().toUpperCase().replace('ก','G').replace('ข','H').replace(/\s/g,'');if(!/^[GH][1-4]$/.test(pb))pb=null;
+  const n1=(r[3]||'').trim(),n2=(r[4]||'').trim();const pa=num(r[5]);let pb=String(r[6]||'').trim().toUpperCase().replace('ก','G').replace('ข','H').replace(/\s/g,'').replace(/^A(?=[1-4]$)/,'G').replace(/^B(?=[1-4]$)/,'H');if(!/^[GH][1-4]$/.test(pb))pb=null;
   const c=`${m[1]}-${m[2]}-0${m[3]}`;out[c]={code:c,cat:m[1],campus:m[2],names:[n1,n2].filter(Boolean).join(' / '),posA:pa>=1&&pa<=8?pa:null,posB:pb}}return out}
 function readResults(rows,hdr){/* หาคอลัมน์จากหัวตาราง ถ้าไม่พบใช้ตำแหน่งมาตรฐาน H I J K L */
  const ix=(re,d)=>{const i=hdr.findIndex(h=>re.test(h));return i<0?d:i};
@@ -440,7 +440,7 @@ function makeDemo(f){const r=rng('cw42-demo-'+f),M=['กิตติพงษ์
  S.results=res;S.demo={now:nowD};S.ok=true;S.loading=false;S.last=new Date()}
 
 /* ---------- start ---------- */
-if(DEMO){makeDemo(Q.get('format')==='B'?'B':'A');route();setInterval(()=>{S.demo.now=new Date(+S.demo.now+30000);S.last=new Date();if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()},30000)}
+if(DEMO){makeDemo(Q.get('format')==='A'?'A':'B');route();setInterval(()=>{S.demo.now=new Date(+S.demo.now+30000);S.last=new Date();if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()},30000)}
 else{route();load();setInterval(load,REFRESH*1000)}
 }
 </script>
