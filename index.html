@@ -97,6 +97,15 @@ input,select{font:16px Sarabun,sans-serif;color:var(--ink);background:var(--bg);
 .pc h4{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
 .pl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:15px}
 .pl i{width:20px;height:20px;border-radius:50%}
+.lg{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--soft)}
+.lg h3{margin:0 0 10px;font-size:18px}
+.lg h4{margin:12px 0 6px;font:600 14px Prompt,sans-serif;color:var(--mut)}
+.lg dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;margin:0}.lg dl.w{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.lg dd small{white-space:nowrap}
+.lg dl div{display:flex;align-items:baseline;gap:10px}
+.lg dt{flex:none;min-width:3.4em;font:700 14px Prompt,sans-serif;text-align:center;border-radius:5px;padding:2px 7px;background:var(--playBg);color:var(--play)}
+.lg dt.cp{color:#fff}
+.lg dd{margin:0;font-size:15px}
+.lg .ex{margin:4px 0 0;font-size:15px}.lg code{font:700 15px Prompt,sans-serif}
 
 /* live */
 .floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -276,6 +285,12 @@ function dayNow(){const n=now();for(const d of[1,2]){const[y,m,dd]=DATES[d];if(n
 
 /* ---------- views ---------- */
 const V={};
+const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำอธิบายรหัสและคำย่อ</h3>
+<h4>ประเภทการแข่งขัน</h4><dl>${CATS.map(c=>`<div><dt>${c.k}</dt><dd>${c.th} <small class="muted">${c.en}</small></dd></div>`).join('')}</dl>
+<h4>วิทยาเขต</h4><dl>${CODES.map(k=>`<div><dt class="cp" style="background:var(--${k})">${k}</dt><dd>วิทยาเขต${CAMP[k]}${k==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</dd></div>`).join('')}</dl>
+<h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
+<h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย ก · <code>H</code> = สาย ข · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
+<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง ได้พักรอบนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
  const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
@@ -285,7 +300,7 @@ V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pe
   return`<div class="pc"><h4><span>${c.th} <small class="muted">${c.en}</small></span>${chip}</h4>${o.med?pl('gold',o.med.g,'ทอง')+pl('silver',o.med.s,'เงิน')+pl('bronze',o.med.b,'ทองแดง'):`<p class="muted" style="margin:0;font-size:15px">${esc(o.flags[0]||'รอผลการแข่งขัน')}</p>`}</div>`}).join('');
  const hero=`<div class="hero"><img src="assets/mascot.jpg" alt="มัสคอตราชมงคลอีสานเกมส์ ครั้งที่ 42 วิทยาเขตสุรินทร์"><div><h3>ยินดีต้อนรับสู่วิทยาเขตสุรินทร์</h3><p>ความคืบหน้าการแข่งขัน ${done}/${tot} เกม</p><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><p>${pct}% · มอบเหรียญแล้ว ${n}/5 ประเภท · เป็นทางการ ${off} ประเภท</p></div></div>`;
  return`<h2>ตารางเหรียญรายวิทยาเขต</h2><p class="sub">เรียงแบบโอลิมปิก ทอง → เงิน → ทองแดง · นับเฉพาะผลที่ยืนยันแล้ว · ประเภทคู่นับ 1 เหรียญต่อวิทยาเขต</p>
- <div class="mb"><div><div class="mrow h"><div>อันดับ</div><div>วิทยาเขต</div><div style="text-align:center">ทอง</div><div style="text-align:center">เงิน</div><div style="text-align:center">ทองแดง</div><div style="text-align:center">รวม</div></div>${rows}</div><div class="side">${hero}${pods}</div></div>`};
+ <div class="mb"><div><div class="mrow h"><div>อันดับ</div><div>วิทยาเขต</div><div style="text-align:center">ทอง</div><div style="text-align:center">เงิน</div><div style="text-align:center">ทองแดง</div><div style="text-align:center">รวม</div></div>${rows}${legend()}</div><div class="side">${hero}${pods}</div></div>`};
 
 V.live=()=>{const f=fmt(),n=now();let d=dayNow();
  if(d===3)return`<h2>สถานะสนามแข่งขัน</h2><p class="sub">การแข่งขันจบแล้ว ดูผลที่ตารางเหรียญและตารางอันดับ</p>`;
