@@ -176,14 +176,18 @@ const CAMP={KKN:'ขอนแก่น',NMA:'นครราชสีมา',SKN
 const CODES=Object.keys(CAMP);
 const DATES={1:[2026,11,8],2:[2026,11,9]};
 const DLABEL={1:'วันจันทร์ที่ 8 ธ.ค. 2569',2:'วันอังคารที่ 9 ธ.ค. 2569'};
-const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30']};
+const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],
+ A1:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','15:45','16:30','16:45','17:45','18:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30']};
 const STAGE={RR:'พบกันหมด',GR:'รอบแบ่งสาย',SF:'รองชนะเลิศ',F:'ชิงชนะเลิศ',BR:'ชิงอันดับ 3'};
 const GTH={G:'ก',H:'ข'};
+const TM=(f,d,s)=>(TIMES[f+d]||TIMES[f])[s-1];
 function buildSched(){
  const A=[],B=[];
  // Format A: same verified Berger template per category
  const RR=[[[5,7],[8,2],[6,4],[1,3]],[[1,6],[2,7],[3,8],[4,5]],[[8,1],[6,3],[7,4],[5,2]],[[4,1],[2,6],[3,7],[5,8]],[[8,4],[2,3],[7,6],[1,5]],[[7,1],[4,2],[6,8],[3,5]]];
- const AT={MS:[1,1,9],WS:[1,5,10],XD:[1,9,11],MD:[2,1,9],WD:[2,5,10]};
+ // Format A วันที่ 8 ธ.ค.: ตาราง 10 โต๊ะ ตรวจด้วยสคริปต์แล้ว (ไม่มีโต๊ะชน ผู้เล่นไม่ซ้อน ชิงหลังจบรอบ 15 นาที)
+ A.push(...[["XD-R1-1",1,1,9,"RR","P5","P7"],["XD-R1-2",1,1,10,"RR","P8","P2"],["XD-R1-3",1,2,9,"RR","P6","P4"],["XD-R1-4",1,2,10,"RR","P1","P3"],["XD-R2-1",1,3,9,"RR","P1","P6"],["XD-R2-2",1,3,10,"RR","P2","P7"],["XD-R2-3",1,4,9,"RR","P3","P8"],["XD-R2-4",1,4,10,"RR","P4","P5"],["XD-R3-1",1,5,7,"RR","P8","P1"],["XD-R3-2",1,5,8,"RR","P6","P3"],["XD-R3-3",1,5,9,"RR","P7","P4"],["XD-R3-4",1,5,10,"RR","P5","P2"],["XD-R4-1",1,6,7,"RR","P4","P1"],["XD-R4-2",1,6,8,"RR","P2","P6"],["XD-R4-3",1,6,9,"RR","P3","P7"],["XD-R4-4",1,6,10,"RR","P5","P8"],["XD-R5-1",1,7,1,"RR","P8","P4"],["XD-R5-2",1,7,2,"RR","P2","P3"],["XD-R5-3",1,7,3,"RR","P7","P6"],["XD-R5-4",1,7,4,"RR","P1","P5"],["XD-R6-1",1,9,1,"RR","P7","P1"],["XD-R6-2",1,9,2,"RR","P4","P2"],["XD-R6-3",1,9,3,"RR","P6","P8"],["XD-R6-4",1,9,4,"RR","P3","P5"],["WS-R1-1",1,1,5,"RR","P5","P7"],["WS-R1-2",1,1,6,"RR","P8","P2"],["WS-R1-3",1,1,7,"RR","P6","P4"],["WS-R1-4",1,1,8,"RR","P1","P3"],["WS-R2-1",1,2,5,"RR","P1","P6"],["WS-R2-2",1,2,6,"RR","P2","P7"],["WS-R2-3",1,2,7,"RR","P3","P8"],["WS-R2-4",1,2,8,"RR","P4","P5"],["WS-R3-1",1,3,5,"RR","P8","P1"],["WS-R3-2",1,3,6,"RR","P6","P3"],["WS-R3-3",1,3,7,"RR","P7","P4"],["WS-R3-4",1,3,8,"RR","P5","P2"],["WS-R4-1",1,4,5,"RR","P4","P1"],["WS-R4-2",1,4,6,"RR","P2","P6"],["WS-R4-3",1,4,7,"RR","P3","P7"],["WS-R4-4",1,4,8,"RR","P5","P8"],["WS-R5-1",1,5,5,"RR","P8","P4"],["WS-R5-2",1,5,6,"RR","P2","P3"],["WS-R5-3",1,6,5,"RR","P7","P6"],["WS-R5-4",1,6,6,"RR","P1","P5"],["WS-R6-1",1,7,5,"RR","P7","P1"],["WS-R6-2",1,7,6,"RR","P4","P2"],["WS-R6-3",1,7,7,"RR","P6","P8"],["WS-R6-4",1,7,8,"RR","P3","P5"],["MS-R1-1",1,1,1,"RR","P5","P7"],["MS-R1-2",1,1,2,"RR","P8","P2"],["MS-R1-3",1,1,3,"RR","P6","P4"],["MS-R1-4",1,1,4,"RR","P1","P3"],["MS-R2-1",1,2,1,"RR","P1","P6"],["MS-R2-2",1,2,2,"RR","P2","P7"],["MS-R2-3",1,2,3,"RR","P3","P8"],["MS-R2-4",1,2,4,"RR","P4","P5"],["MS-R3-1",1,3,1,"RR","P8","P1"],["MS-R3-2",1,3,2,"RR","P6","P3"],["MS-R3-3",1,3,3,"RR","P7","P4"],["MS-R3-4",1,3,4,"RR","P5","P2"],["MS-R4-1",1,4,1,"RR","P4","P1"],["MS-R4-2",1,4,2,"RR","P2","P6"],["MS-R4-3",1,4,3,"RR","P3","P7"],["MS-R4-4",1,4,4,"RR","P5","P8"],["MS-R5-1",1,5,1,"RR","P8","P4"],["MS-R5-2",1,5,2,"RR","P2","P3"],["MS-R5-3",1,5,3,"RR","P7","P6"],["MS-R5-4",1,5,4,"RR","P1","P5"],["MS-R6-1",1,6,1,"RR","P7","P1"],["MS-R6-2",1,6,2,"RR","P4","P2"],["MS-R6-3",1,6,3,"RR","P6","P8"],["MS-R6-4",1,6,4,"RR","P3","P5"],["MS-F1",1,8,9,"F","RR1","RR2"],["MS-F2",1,10,9,"F","RR2","RR1"],["WS-F1",1,10,10,"F","RR1","RR2"],["WS-F2",1,11,10,"F","RR2","RR1"],["XD-F1",1,11,9,"F","RR1","RR2"],["XD-F2",1,12,9,"F","RR2","RR1"]]);
+ const AT={MD:[2,1,9],WD:[2,5,10]};
  for(const[c,[d,t0,ft]]of Object.entries(AT)){RR.forEach((pairs,r)=>pairs.forEach(([a,b],i)=>A.push([`${c}-R${r+1}-${i+1}`,d,r+1,t0+i,'RR','P'+a,'P'+b])));A.push([c+'-F1',d,7,ft,'F','RR1','RR2'],[c+'-F2',d,8,ft,'F','RR2','RR1'])}
  // Format B: groups of 4, 3 rounds; slot/table per (cat,group,round)
  const GP=[[[1,2],[3,4]],[[1,3],[2,4]],[[4,1],[2,3]]];
@@ -219,7 +223,7 @@ function matches(f=fmt()){
   const cat=id.slice(0,2);let round=null,group=null;
   if(stage==='RR')round=+id.split('-')[1].slice(1);
   if(stage==='GR'){group=id.split('-')[1][0];round=+id.split('-')[1][1]}
-  return{id,cat,day,slot,table,stage,a,b,round,group,time:TIMES[f][slot-1]};
+  return{id,cat,day,slot,table,stage,a,b,round,group,time:TM(f,day,slot)};
  });
 }
 function slotDate(day,time){const[y,m,d]=DATES[day];const[h,mi]=time.split(':').map(Number);return new Date(y,m,d,h,mi)}
@@ -306,16 +310,16 @@ V.live=()=>{const f=fmt(),n=now();let d=dayNow();
  if(d===3)return`<h2>สถานะสนามแข่งขัน</h2><p class="sub">การแข่งขันจบแล้ว ดูผลที่ตารางเหรียญและตารางอันดับ</p>`;
  if(d===0)d=1;
  const ms=matches(f).filter(m=>m.day===d),slots=[...new Set(ms.map(m=>m.slot))].sort((a,b)=>a-b);
- let cur=slots.find(s=>{const t=slotDate(d,TIMES[f][s-1]);return n>=t&&n<new Date(+t+3600e3)});
- const nxt=slots.find(s=>slotDate(d,TIMES[f][s-1])>n);const show=cur||nxt||slots[slots.length-1];
- const cm=ms.filter(m=>m.slot===show).sort((a,b)=>a.table-b.table);const t0=slotDate(d,TIMES[f][show-1]);
+ const curs=slots.filter(s=>{const t=slotDate(d,TM(f,d,s));return n>=t&&n<new Date(+t+3600e3)});let cur=curs[0];
+ const nxt=slots.find(s=>slotDate(d,TM(f,d,s))>n);const show=cur||nxt||slots[slots.length-1];const showSet=cur?curs:[show];
+ const cm=ms.filter(m=>showSet.includes(m.slot)).sort((a,b)=>a.table-b.table);const t0=slotDate(d,TM(f,d,show));
  const done=ms.filter(m=>results()[m.id]?.status==='confirmed').length;
  const tiles=cm.map(m=>{const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b);const sc=k=>r?(r[k]-10*(r['p'+k]||0)):'';
   return`<div class="tb"><div class="hd"><span class="no">โต๊ะ ${m.table}</span><span class="st ${cls}">${lab}</span></div><div><span class="catb">${m.cat}</span> <span class="muted" style="font-size:13px">${STAGE[m.stage]}${m.group?' สาย '+GTH[m.group]:''}${m.round?' รอบ '+m.round:''} · ${esc(m.id)}</span></div>
   <div class="sd"><span>${who(A,m.a)}<span class="first">เริ่ม</span></span><span class="sc">${sc('a')}</span></div><div class="sd"><span>${who(B,m.b)}</span><span class="sc">${sc('b')}</span></div></div>`}).join('');
  const left=cur?Math.max(0,Math.round((+t0+3600e3-n)/60000)):null;
- const callAt=nxt?hm(new Date(+slotDate(d,TIMES[f][nxt-1])-600e3)):'';
- return`<h2>${cur?'กำลังแข่ง':'ช่วงเวลาถัดไป'} · ${TIMES[f][show-1]}–${hm(new Date(+t0+3600e3))} น.</h2><p class="sub">${DLABEL[d]} · ชื่อแถวแรก = ฝ่ายเริ่มก่อน</p>
+ const callAt=nxt?hm(new Date(+slotDate(d,TM(f,d,nxt))-600e3)):'';
+ return`<h2>${cur?'กำลังแข่ง':'ช่วงเวลาถัดไป'} · ${showSet.map(x=>TM(f,d,x)).join(' / ')}–${hm(new Date(+slotDate(d,TM(f,d,showSet[showSet.length-1]))+3600e3))} น.</h2><p class="sub">${DLABEL[d]} · ชื่อแถวแรก = ฝ่ายเริ่มก่อน</p>
  <div class="kpis"><div><b>${cm.length}</b><span>โต๊ะในช่วงนี้</span></div>${left!==null?`<div><b>${left} นาที</b><span>เหลือในช่วงเวลา</span></div>`:''}<div><b>${done}/${ms.length}</b><span>เกมวันนี้ที่ยืนยันผลแล้ว</span></div>${nxt&&nxt!==show?`<div><b>${callAt}</b><span>เรียกตัวนักกีฬาช่วงถัดไป (ห้อง 2307)</span></div>`:''}</div>
  <div class="floor">${tiles||'<p class="muted">ไม่มีเกมในช่วงนี้</p>'}</div>`};
 
@@ -332,7 +336,8 @@ V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const fl=o.flags.map(x=>`<p class="note">${esc(x)}</p>`).join('');
  return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
 
-const FRAME={A:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
+const FRAME={A1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['19:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ · แต่ละประเภทนับ 30 นาทีหลังเกมชิงชนะเลิศของตัวเอง']],
+ A2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['16:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
 const DAYOF={MS:1,WS:1,XD:1,MD:2,WD:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'};
@@ -340,9 +345,9 @@ V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DA
  // ค้นหาชื่อ/รหัส = ค้นทั้งสองวัน · ไม่ค้นหา = แสดงเฉพาะวันที่เลือก
  let ms=matches(f).filter(m=>(q||m.day===d)&&(!fc||m.cat===fc));
  if(q)ms=ms.filter(m=>[side(m.cat,m.a),side(m.cat,m.b)].some(c=>c&&(c.toLowerCase().includes(q)||name(c).toLowerCase().includes(q))));
- const ev=q?[]:(f==='A'?FRAME.A:FRAME['B'+d]).map(([t,a,b])=>({k:d+'|'+t,html:`<div class="ev"><b>${t}</b><div><b>${a}</b> ${b?'· '+b:''}</div></div>`}));
+ const ev=q?[]:FRAME[f+d].map(([t,a,b])=>({k:d+'|'+t,html:`<div class="ev"><b>${t}</b><div><b>${a}</b> ${b?'· '+b:''}</div></div>`}));
  const keys=[...new Set(ms.map(m=>m.day*100+m.slot))].sort((a,b)=>a-b);
- const slots=keys.map(key=>{const day=Math.floor(key/100),s=key%100,sm=ms.filter(m=>m.day===day&&m.slot===s).sort((a,b)=>a.table-b.table),t=TIMES[f][s-1];
+ const slots=keys.map(key=>{const day=Math.floor(key/100),s=key%100,sm=ms.filter(m=>m.day===day&&m.slot===s).sort((a,b)=>a.table-b.table),t=TM(f,day,s);
   return{k:day+'|'+t,html:`<div class="slot"><div class="tm">${t}<small>${q?DSHORT[day]+' · ':''}ช่วงที่ ${s} · ${sm.length} โต๊ะ</small></div><div class="scroll"><table class="mt stack"><thead><tr><th class="n">โต๊ะ</th><th>ประเภท/รอบ</th><th>ฝ่ายเริ่มก่อน</th><th>ฝ่ายที่สอง</th><th>สถานะ</th></tr></thead><tbody>${sm.map(m=>{const[cls,lab]=mStatus(m);return`<tr><td class="n" data-l="โต๊ะ"><b>${m.table}</b></td><td data-l="ประเภท/รอบ"><span class="catb">${m.cat}</span> ${STAGE[m.stage]}${m.group?' '+GTH[m.group]:''}${m.round?' R'+m.round:''}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td data-l="สถานะ"><span class="st ${cls}">${lab}</span></td></tr>`}).join('')}</tbody></table></div></div>`}});
  const all=[...ev,...slots].sort((a,b)=>a.k.localeCompare(b.k)).map(x=>x.html).join('');
  const head=q?`<h2>ค้นหา “${esc(S.ui.q.trim())}” · ทั้งสองวัน</h2><p class="sub">พบ ${ms.length} เกม · ลบคำค้นเพื่อกลับไปดูตารางรายวัน</p>`
