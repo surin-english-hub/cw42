@@ -14,6 +14,12 @@
    SHEET_ID = รหัส Google Sheets ส่วนที่อยู่ระหว่าง /d/ กับ /edit ในลิงก์ชีต
    ปล่อยว่าง '' = แสดงข้อมูลตัวอย่าง                                    */
 window.CW42 = { SHEET_ID: '1MaO8hte9zv9Fnnh0S2aZK-Rf8ATxkZxFNiRsAAYZiVE', REFRESH_SEC: 30 };
+/* แก้รายการทับข้อมูลในชีต (ใช้เมื่อยังแก้ชีตไม่ทัน · แก้ชีตตรงกันแล้วลบออกได้)
+   8 ธ.ค. 2569: SKC ส่งเฉพาะคู่ชายทีม B (MD-SKC-02 ตำแหน่ง B3) ไม่มีทีม A */
+window.CW42.ENTRY_FIX = {
+  'MD-SKC-01': { names: 'ไม่ส่งทีม', posB: null },
+  'MD-SKC-02': { names: 'นายอธิป บุญรักษา / นายภัคพล ประทุมรัตน์', posB: 'H3' }
+};
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -466,8 +472,9 @@ function readResults(rows,hdr){/* หาคอลัมน์จากหัว�
  const out={};for(const r of rows){const id=String(r[0]||'').toUpperCase().trim();const a=num(r[cA]),b=num(r[cB]);if(!id||a===null||b===null)continue;
   const pa=num(r[cPA])||0,pb=num(r[cPB])||0,fv=cF>=0?String(r[cF]||''):'';const ff=/เริ่ม/.test(fv)||pa>5?'a':/สอง/.test(fv)||pb>5?'b':null;
    out[id]={a,b,pa,pb,ff,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
+function fixEntries(E){const F=window.CW42.ENTRY_FIX||{};for(const[c,f]of Object.entries(F)){const m=c.match(/^(MS|WS|MD|WD|XD)-([A-Z]+)-0([12])$/);if(!m)continue;E[c]=Object.assign({code:c,cat:m[1],campus:m[2],names:'',posA:null,posB:null},E[c]||{},f)}return E}
 async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
-  S.config=c;S.notice=notice;S.entries=readEntries(en.slice(1));S.results=readResults(rs.slice(1),rs.hdr);S.ok=true;S.err='';S.last=new Date()}
+  S.config=c;S.notice=notice;S.entries=fixEntries(readEntries(en.slice(1)));S.results=readResults(rs.slice(1),rs.hdr);S.ok=true;S.err='';S.last=new Date()}
  catch(e){S.ok=false;S.err=e.message||String(e)}S.loading=false;
  if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()}
 
