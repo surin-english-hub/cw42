@@ -39,8 +39,15 @@ window.CW42.RESULT_FIX = {
   'WD-G2-1': { a: 481, b: 188, status: 'confirmed' }, /* SRN-01 – SKC-01 */
   'WD-H3-1': { a: 218, b: 328, status: 'confirmed' }, /* SKC-02 – SRN-02 */
   'MD-G3-2': { a: 305, b: 397, status: 'confirmed' }, /* KKC-01 – NMA-01 */
-  'MD-H3-2': { a: 106, b: 156, status: 'confirmed' } /* SRN-02 – SKC-02 · SRN-02 ปรับแพ้ เกิน 27 นาที · ใช้คะแนนตามใบคะแนน (ยืนยัน 12:20) */
+  'MD-H3-2': { a: 106, b: 156, status: 'confirmed' }, /* SRN-02 – SKC-02 · SRN-02 ปรับแพ้ เกิน 27 นาที · ใช้คะแนนตามใบคะแนน (ยืนยัน 12:20) */
+  /* รองชนะเลิศ (a = ฝ่ายเริ่มตามตาราง: SF1 = ที่ 1 สาย A · SF2 = ที่ 1 สาย B) */
+  'MD-SF1': { a: 428, b: 188, status: 'confirmed' }, /* SRN-01 – SKC-02 (ยืนยัน 14:22) */
+  'MD-SF2': { a: 305, b: 318, status: 'confirmed' }, /* KKC-02 – NMA-01 (ยืนยัน 14:52) */
+  'WD-SF1': { a: 404, b: 246, status: 'confirmed' }, /* KKC-01 – SRN-02 (ยืนยัน 14:22) */
+  'WD-SF2': { a: 372, b: 326, status: 'confirmed' } /* KKC-02 – SRN-01 (ยืนยัน 14:22) */
 };
+/* 8 ธ.ค. 14:35: WD ชิงชนะเลิศเกมเดียว (KKC-01 พบ KKC-02 ทีมวิทยาเขตเดียวกัน · คณะกรรมการเห็นชอบ) · MD ยังชิง 2 เกม */
+window.CW42.SINGLE_FINAL = { WD: true };
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -218,10 +225,11 @@ const CAMP={KKC:'ขอนแก่น',NMA:'นครราชสีมา',SKC
 const CODES=Object.keys(CAMP);
 const DATES={1:[2026,11,8],2:[2026,11,9]};
 const DLABEL={1:'วันอังคารที่ 8 ธ.ค. 2569',2:'วันพุธที่ 9 ธ.ค. 2569'};
+/* 8 ธ.ค. 14:55: B1 ช่อง 5 = 14:30 WD ชิงชนะเลิศ (เกมเดียว) + WD ชิงที่ 3 · ช่อง 6 = 15:00 MD ชิงเกม 1 + MD ชิงที่ 3 · ช่อง 7 = 16:00 MD ชิงเกม 2 + XD รอบ 1 · ช่อง 8–9 = 17:00 / 18:00 XD รอบ 2–3 (จบ ~19:00) */
 /* 8 ธ.ค. 13:37: รอบรองฯ ประเภทคู่เลื่อนเป็น 13:30 · ชิงอันดับ 3 / ชิงเกม 1 14:30 · ชิงเกม 2 15:30 (โต๊ะ 1, 3) · XD รอบแบ่งสายเวลาเดิมแต่ย้ายไปโต๊ะ 5–8 */
 const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],
  A1:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','15:45','16:30','16:45','17:45','18:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30'],
- B1:['08:30','09:30','10:30','13:30','14:30','15:30','15:30','16:30','17:30'],B2:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','16:30','17:30']};
+ B1:['08:30','09:30','10:30','13:30','14:30','15:00','16:00','17:00','18:00'],B2:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','16:30','17:30']};
 const STAGE={RR:'พบกันหมด',GR:'รอบแบ่งสาย',SF:'รองชนะเลิศ',F:'ชิงชนะเลิศ',BR:'ชิงอันดับ 3'};
 const GTH={G:'A',H:'B'}; // มติ 7 ธ.ค.: ใช้แบบ B แบ่งสาย A / B (รหัสภายในยังเป็น G/H)
 const TM=(f,d,s)=>(TIMES[f+d]||TIMES[f])[s-1];
@@ -236,6 +244,9 @@ function buildSched(){
  // Format B (ฉบับใช้งาน 8 ธ.ค. 07:30): แยกคู่ผสมไม่ให้ชนกับประเภทอื่น เพราะนักกีฬาลงทั้งคู่และคู่ผสม
  // 8 ธ.ค.: MD+WD ครบทั้งประเภท แล้ว XD รอบแบ่งสาย · 9 ธ.ค.: XD รอบรอง/ชิง แล้ว MS+WS · ตรวจด้วยสคริปต์แล้ว
  B.push(...[["MD-G1-1",1,1,1,"GR","G1","G2"],["MD-G1-2",1,1,2,"GR","G3","G4"],["MD-G2-1",1,2,1,"GR","G1","G3"],["MD-G2-2",1,2,2,"GR","G2","G4"],["MD-G3-1",1,3,1,"GR","G4","G1"],["MD-G3-2",1,3,2,"GR","G2","G3"],["MD-H1-1",1,1,3,"GR","H1","H2"],["MD-H1-2",1,1,4,"GR","H3","H4"],["MD-H2-1",1,2,3,"GR","H1","H3"],["MD-H2-2",1,2,4,"GR","H2","H4"],["MD-H3-1",1,3,3,"GR","H4","H1"],["MD-H3-2",1,3,4,"GR","H2","H3"],["WD-G1-1",1,1,5,"GR","G1","G2"],["WD-G1-2",1,1,6,"GR","G3","G4"],["WD-G2-1",1,2,5,"GR","G1","G3"],["WD-G2-2",1,2,6,"GR","G2","G4"],["WD-G3-1",1,3,5,"GR","G4","G1"],["WD-G3-2",1,3,6,"GR","G2","G3"],["WD-H1-1",1,1,7,"GR","H1","H2"],["WD-H1-2",1,1,8,"GR","H3","H4"],["WD-H2-1",1,2,7,"GR","H1","H3"],["WD-H2-2",1,2,8,"GR","H2","H4"],["WD-H3-1",1,3,7,"GR","H4","H1"],["WD-H3-2",1,3,8,"GR","H2","H3"],["MD-SF1",1,4,1,"SF","G1st","H2nd"],["MD-SF2",1,4,2,"SF","H1st","G2nd"],["MD-F1",1,5,1,"F","SF1W","SF2W"],["MD-BR",1,5,2,"BR","SF1L","SF2L"],["MD-F2",1,6,1,"F","SF2W","SF1W"],["WD-SF1",1,4,3,"SF","G1st","H2nd"],["WD-SF2",1,4,4,"SF","H1st","G2nd"],["WD-F1",1,5,3,"F","SF1W","SF2W"],["WD-BR",1,5,4,"BR","SF1L","SF2L"],["WD-F2",1,6,3,"F","SF2W","SF1W"],["XD-G1-1",1,7,5,"GR","G1","G2"],["XD-G1-2",1,7,6,"GR","G3","G4"],["XD-G2-1",1,8,5,"GR","G1","G3"],["XD-G2-2",1,8,6,"GR","G2","G4"],["XD-G3-1",1,9,5,"GR","G4","G1"],["XD-G3-2",1,9,6,"GR","G2","G3"],["XD-H1-1",1,7,7,"GR","H1","H2"],["XD-H1-2",1,7,8,"GR","H3","H4"],["XD-H2-1",1,8,7,"GR","H1","H3"],["XD-H2-2",1,8,8,"GR","H2","H4"],["XD-H3-1",1,9,7,"GR","H4","H1"],["XD-H3-2",1,9,8,"GR","H2","H3"],["XD-SF1",2,1,1,"SF","G1st","H2nd"],["XD-SF2",2,1,2,"SF","H1st","G2nd"],["XD-F1",2,2,1,"F","SF1W","SF2W"],["XD-BR",2,2,2,"BR","SF1L","SF2L"],["XD-F2",2,3,1,"F","SF2W","SF1W"],["MS-G1-1",2,4,1,"GR","G1","G2"],["MS-G1-2",2,4,2,"GR","G3","G4"],["MS-G2-1",2,5,1,"GR","G1","G3"],["MS-G2-2",2,5,2,"GR","G2","G4"],["MS-G3-1",2,6,1,"GR","G4","G1"],["MS-G3-2",2,6,2,"GR","G2","G3"],["MS-H1-1",2,4,3,"GR","H1","H2"],["MS-H1-2",2,4,4,"GR","H3","H4"],["MS-H2-1",2,5,3,"GR","H1","H3"],["MS-H2-2",2,5,4,"GR","H2","H4"],["MS-H3-1",2,6,3,"GR","H4","H1"],["MS-H3-2",2,6,4,"GR","H2","H3"],["WS-G1-1",2,4,5,"GR","G1","G2"],["WS-G1-2",2,4,6,"GR","G3","G4"],["WS-G2-1",2,5,5,"GR","G1","G3"],["WS-G2-2",2,5,6,"GR","G2","G4"],["WS-G3-1",2,6,5,"GR","G4","G1"],["WS-G3-2",2,6,6,"GR","G2","G3"],["WS-H1-1",2,4,7,"GR","H1","H2"],["WS-H1-2",2,4,8,"GR","H3","H4"],["WS-H2-1",2,5,7,"GR","H1","H3"],["WS-H2-2",2,5,8,"GR","H2","H4"],["WS-H3-1",2,6,7,"GR","H4","H1"],["WS-H3-2",2,6,8,"GR","H2","H3"],["MS-SF1",2,7,1,"SF","G1st","H2nd"],["MS-SF2",2,7,2,"SF","H1st","G2nd"],["MS-F1",2,8,1,"F","SF1W","SF2W"],["MS-BR",2,8,2,"BR","SF1L","SF2L"],["MS-F2",2,9,1,"F","SF2W","SF1W"],["WS-SF1",2,7,3,"SF","G1st","H2nd"],["WS-SF2",2,7,4,"SF","H1st","G2nd"],["WS-F1",2,8,3,"F","SF1W","SF2W"],["WS-BR",2,8,4,"BR","SF1L","SF2L"],["WS-F2",2,9,3,"F","SF2W","SF1W"]]);
+ // 8 ธ.ค. 14:55: MD ชิงเกม 1 / ชิงที่ 3 → ช่อง 6 (15:00) · MD ชิงเกม 2 → ช่อง 7 (16:00) · ตัด WD ชิงเกม 2 (ชิงเกมเดียว)
+ for(const r of B){if(r[0]==='MD-F1'||r[0]==='MD-BR')r[2]=6;else if(r[0]==='MD-F2')r[2]=7}
+ for(const c of Object.keys(window.CW42.SINGLE_FINAL||{})){const i=B.findIndex(r=>r[0]===c+'-F2');if(i>=0)B.splice(i,1)}
  const SW={MS:'MD',MD:'MS',WS:'WD',WD:'WS'};
  for(const r of A){const k=r[0].slice(0,2);if(SW[k])r[0]=SW[k]+r[0].slice(2)}
  return{A,B};
@@ -312,6 +323,7 @@ function single(id,A,B){const g=game(id);if(!g||!A||!B)return null;if(g.w==='d')
 function twoGame(A,B,cat){const g1=game(cat+'-F1'),g2=game(cat+'-F2');if(!A||!B||!g1||!g2)return null;
  const pa=(g1.fa>g1.fb?2:g1.fa===g1.fb?1:0)+(g2.fb>g2.fa?2:g2.fb===g2.fa?1:0),pb=4-pa,sa=cap(g1.fa-g1.fb)+cap(g2.fb-g2.fa);
  if(pa!==pb)return{win:pa>pb?A:B,lose:pa>pb?B:A,how:'ชนะ '+Math.max(pa,pb)/2+' เกม'};if(sa!==0)return{win:sa>0?A:B,lose:sa>0?B:A,how:'ชนะคนละเกม ตัดสินด้วยผลต่างรวม '+Math.abs(sa)};return{tie:true}}
+const SF1G=cat=>fmt()==='B'&&!!(window.CW42.SINGLE_FINAL||{})[cat];
 let CACHE=null;
 function state(){
  if(CACHE)return CACHE;const f=fmt(),out={};
@@ -326,7 +338,8 @@ function state(){
    const s1=single(cat+'-SF1',o.ph.G1st,o.ph.H2nd),s2=single(cat+'-SF2',o.ph.H1st,o.ph.G2nd);
    if(s1&&!s1.tie){o.ph.SF1W=s1.win;o.ph.SF1L=s1.lose}if(s2&&!s2.tie){o.ph.SF2W=s2.win;o.ph.SF2L=s2.lose}
    if((s1&&s1.tie)||(s2&&s2.tie))o.flags.push('รอบรองชนะเลิศเสมอ รอตัดสินตามมติ');
-   o.fin=twoGame(o.ph.SF1W,o.ph.SF2W,cat);const br=single(cat+'-BR',o.ph.SF1L,o.ph.SF2L);
+   if(SF1G(cat)){const s=single(cat+'-F1',o.ph.SF1W,o.ph.SF2W);o.fin=s&&!s.tie?{...s,how:'ชิงชนะเลิศเกมเดียว'}:s;if(s&&s.tie)o.flags.push('รอบชิงชนะเลิศเสมอ รอตัดสินตามมติ')}
+   else o.fin=twoGame(o.ph.SF1W,o.ph.SF2W,cat);const br=single(cat+'-BR',o.ph.SF1L,o.ph.SF2L);
    o.med=o.fin&&!o.fin.tie&&br&&!br.tie?{g:o.fin.win,s:o.fin.lose,b:br.win}:null;
   }
   o.status=!o.med||!o.med.b?'pending':config().official?.[cat]?'official':'unofficial';
@@ -388,13 +401,13 @@ V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
  let body='';
  if(f==='A')body=stTable(o.t)+`<div class="ko"><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','RR1','RR2')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2 (สลับเริ่ม)</h4>${koLine(c,c+'-F2','RR2','RR1')}</div><div class="kg"><h4>สรุป</h4>${o.fin&&!o.fin.tie?`<p style="margin:0">ชนะเลิศ ${who(o.fin.win,'')}<br><span class="muted">${esc(o.fin.how)}</span></p>`:'<p class="muted" style="margin:0">รอผลรอบชิง 2 เกม · อันดับ 3 = ที่ 3 รอบพบกันหมด</p>'}</div></div>`;
- else body=`<h3>สาย A</h3>${stTable(o.tg)}<h3>สาย B</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div></div>`;
+ else body=`<h3>สาย A</h3>${stTable(o.tg)}<h3>สาย B</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div>${SF1G(c)?`<div class="kg"><h4>ชิงชนะเลิศ (เกมเดียว)</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div>`:`<div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div>`}</div>`;
  const fl=o.flags.map(x=>`<p class="note">${esc(x)}</p>`).join('');
  return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
 
 const FRAME={A1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['19:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ · แต่ละประเภทนับ 30 นาทีหลังเกมชิงชนะเลิศของตัวเอง']],
  A2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
- B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','MD · WD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['15:30','XD รอบแบ่งสาย 3 รอบ','จบประมาณ 18:30']],
+ B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','WD จบ (ชิงชนะเลิศเกมเดียว) · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['16:00','XD รอบแบ่งสาย 3 รอบ (16:00 · 17:00 · 18:00)','จบประมาณ 19:00'],['17:00','MD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['11:30','XD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['12:30','พักกลางวัน','ห้อง 2307'],['18:30','MS · WS จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
 const DAYOF={MD:1,WD:1,XD:1,MS:2,WS:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'},CATDAY={MD:'8 ธ.ค.',WD:'8 ธ.ค.',XD:'8–9 ธ.ค.',MS:'9 ธ.ค.',WS:'9 ธ.ค.'};
 V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DAYOF[fc]:(S.ui.sday||(new Date(Date.now()+NOW0)<slotDate(2,'00:00')?1:2));
@@ -416,7 +429,7 @@ V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DA
 /* ---------- กระดานตารางแข่งขันเรียลไทม์ (เวลา × โต๊ะ) ---------- */
 function shortStage(m){const p=m.id.split('-')[1];
  if(m.stage==='GR')return'สาย '+GTH[m.group]+' · R'+m.round;if(m.stage==='RR')return'รอบ '+m.round;
- if(m.stage==='SF')return'รองฯ คู่ '+p.slice(2);if(m.stage==='BR')return'ชิงที่ 3';if(m.stage==='F')return'ชิง เกม '+p.slice(1);return STAGE[m.stage]}
+ if(m.stage==='SF')return'รองฯ คู่ '+p.slice(2);if(m.stage==='BR')return'ชิงที่ 3';if(m.stage==='F')return SF1G(m.cat)?'ชิงชนะเลิศ':'ชิง เกม '+p.slice(1);return STAGE[m.stage]}
 function bdSide(code,ph,sc,win){const s=sc===''||sc==null?'':`<b class="bs">${sc}</b>`;
  if(code==='BYE')return`<div class="bt"><span class="muted">BYE</span>${s}</div>`;
  if(!code)return`<div class="bt"><span class="muted bph">${esc(phLabel(ph).replace('ตำแหน่ง ','#'))}</span>${s}</div>`;
