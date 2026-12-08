@@ -20,6 +20,21 @@ window.CW42.ENTRY_FIX = {
   'MD-SKC-01': { names: 'ไม่ส่งทีม', posB: null },
   'MD-SKC-02': { names: 'นายอธิป บุญรักษา / นายภัคพล ประทุมรัตน์', posB: 'H3' }
 };
+/* ผลจากใบรายงานหน้าสนาม 8 ธ.ค. 2569 เกมที่ 1–2 (ใช้จนกว่าจะกรอกแท็บ Results)
+   a = คะแนนฝ่ายเริ่มตามชีต (คอลัมน์ F) · b = ฝ่ายที่สอง · ถ้าแท็บ Results มีคะแนนแถวเดียวกัน ใช้ค่าในชีตแทน
+   BYE ไม่ต้องใส่ (เว็บนับเอง) */
+window.CW42.RESULT_FIX = {
+  'WD-G1-1': { a: 349, b: 355, status: 'confirmed' }, /* SRN-01 – NMA-01 */
+  'WD-G1-2': { a: 166, b: 391, status: 'confirmed' }, /* SKC-01 – KKC-01 */
+  'WD-H1-1': { a: 296, b: 329, status: 'confirmed' }, /* SRN-02 – KKC-02 */
+  'WD-H2-2': { a: 435, b: 195, status: 'confirmed' }, /* KKC-02 – SKC-02 */
+  'WD-G3-1': { a: 355, b: 365, status: 'confirmed' }, /* KKC-01 – SRN-01 (แข่งก่อนกำหนด) */
+  'WD-G3-2': { a: 499, b: 190, status: 'confirmed' }, /* NMA-01 – SKC-01 (แข่งก่อนกำหนด) */
+  'MD-G1-1': { a: 429, b: 327, status: 'confirmed' }, /* SRN-01 – KKC-01 */
+  'MD-G2-1': { a: 373, b: 412, status: 'confirmed' }, /* SRN-01 – NMA-01 */
+  'MD-H1-2': { a: 45,  b: 296, status: 'pending'   }, /* SKC-02 – KKC-02 · รอยืนยันคะแนน 45 */
+  'MD-H2-2': { a: 172, b: 542, status: 'confirmed' }  /* SRN-02 – KKC-02 */
+};
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -472,9 +487,10 @@ function readResults(rows,hdr){/* หาคอลัมน์จากหัว�
  const out={};for(const r of rows){const id=String(r[0]||'').toUpperCase().trim();const a=num(r[cA]),b=num(r[cB]);if(!id||a===null||b===null)continue;
   const pa=num(r[cPA])||0,pb=num(r[cPB])||0,fv=cF>=0?String(r[cF]||''):'';const ff=/เริ่ม/.test(fv)||pa>5?'a':/สอง/.test(fv)||pb>5?'b':null;
    out[id]={a,b,pa,pb,ff,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
+function fixResults(){const F=window.CW42.RESULT_FIX||{},out={};for(const[id,f]of Object.entries(F)){if(!Number.isFinite(f.a)||!Number.isFinite(f.b))continue;const pa=f.pa||0,pb=f.pb||0;out[id.toUpperCase()]={a:f.a,b:f.b,pa,pb,ff:f.ff||(pa>5?'a':pb>5?'b':null),status:f.status==='confirmed'?'confirmed':'pending'}}return out}
 function fixEntries(E){const F=window.CW42.ENTRY_FIX||{};for(const[c,f]of Object.entries(F)){const m=c.match(/^(MS|WS|MD|WD|XD)-([A-Z]+)-0([12])$/);if(!m)continue;E[c]=Object.assign({code:c,cat:m[1],campus:m[2],names:'',posA:null,posB:null},E[c]||{},f)}return E}
 async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
-  S.config=c;S.notice=notice;S.entries=fixEntries(readEntries(en.slice(1)));S.results=readResults(rs.slice(1),rs.hdr);S.ok=true;S.err='';S.last=new Date()}
+  S.config=c;S.notice=notice;S.entries=fixEntries(readEntries(en.slice(1)));S.results=Object.assign(fixResults(),readResults(rs.slice(1),rs.hdr));S.ok=true;S.err='';S.last=new Date()}
  catch(e){S.ok=false;S.err=e.message||String(e)}S.loading=false;
  if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()}
 
