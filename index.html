@@ -175,7 +175,7 @@ const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const CAMP={KKC:'ขอนแก่น',NMA:'นครราชสีมา',SKC:'สกลนคร',SRN:'สุรินทร์'};
 const CODES=Object.keys(CAMP);
 const DATES={1:[2026,11,8],2:[2026,11,9]};
-const DLABEL={1:'วันจันทร์ที่ 8 ธ.ค. 2569',2:'วันอังคารที่ 9 ธ.ค. 2569'};
+const DLABEL={1:'วันอังคารที่ 8 ธ.ค. 2569',2:'วันพุธที่ 9 ธ.ค. 2569'};
 const TIMES={A:['08:30','09:30','10:30','11:30','13:30','14:30','15:45','16:45'],
  A1:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','15:45','16:30','16:45','17:45','18:45'],B:['08:30','09:30','10:30','11:30','13:30','14:30','15:30'],
  B1:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','16:30','17:30'],B2:['08:30','09:30','10:30','11:30','13:30','14:30','15:30','16:30','17:30']};
@@ -252,7 +252,8 @@ function table(cat,grp,ctx){
  let done=0,need=0;
  for(const m of ms){const A=pm[m.a],B=pm[m.b];
   /* กฎเพิ่มเติม 8 ธ.ค. 2569: ผู้ที่ได้ BYE นับเป็นชนะ (2 แต้ม) ผลต่าง +100 เมื่อถึงเวลาของรอบนั้น */
-  if((A&&!B&&isBye(cat,m.b))||(B&&!A&&isBye(cat,m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
+  const byeAt=ph=>f==='B'&&/^[GH][1-4]$/.test(ph||'')&&!pm[ph]&&Object.keys(pm).filter(k=>k[0]===ph[0]).length>=2;
+  if((A&&!B&&byeAt(m.b))||(B&&!A&&byeAt(m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
   if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
   for(const[me,op,my,th]of[[A,B,g.fa,g.fb],[B,A,g.fb,g.fa]]){const r=rows[me];r.gp++;r.tot+=my;r.spr+=my-th;r.hi=Math.max(r.hi,my);if(my>th){r.w++;r.pts+=2}else if(my===th){r.d++;r.pts+=1}else r.l++}}
  const list=Object.values(rows);const uneq=new Set(list.map(r=>r.sched)).size>1;
