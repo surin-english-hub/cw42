@@ -290,9 +290,9 @@ function table(cat,grp,ctx){
  const ms=matches(f).filter(m=>m.cat===cat&&(m.stage==='RR'||m.stage==='GR')&&(!grp||m.group===grp));
  let done=0,need=0;
  for(const m of ms){const A=pm[m.a],B=pm[m.b];
-  /* กฎเพิ่มเติม 8 ธ.ค. 2569: ผู้ที่ได้ BYE นับเป็นชนะ (2 แต้ม) ผลต่าง +100 เมื่อถึงเวลาของรอบนั้น */
+  /* กฎเพิ่มเติม 8 ธ.ค. 2569: ผู้ที่ได้ BYE นับเป็นชนะ (2 แต้ม) ผลต่าง +100 และคะแนนรวม +100 (ยืนยัน 12:08 · ไม่นับคะแนนสูงสุดต่อเกม) เมื่อถึงเวลาของรอบนั้น */
   const byeAt=ph=>f==='B'&&/^[GH][1-4]$/.test(ph||'')&&!pm[ph]&&Object.keys(pm).filter(k=>k[0]===ph[0]).length>=2;
-  if((A&&!B&&byeAt(m.b))||(B&&!A&&byeAt(m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
+  if((A&&!B&&byeAt(m.b))||(B&&!A&&byeAt(m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.tot+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
   if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
   for(const[me,op,my,th]of[[A,B,g.fa,g.fb],[B,A,g.fb,g.fa]]){const r=rows[me];r.gp++;r.tot+=my;r.spr+=cap(my-th);r.hi=Math.max(r.hi,my);if(my>th){r.w++;r.pts+=2}else if(my===th){r.d++;r.pts+=1}else r.l++}}
  const list=Object.values(rows);const uneq=new Set(list.map(r=>r.sched)).size>1;
@@ -344,7 +344,7 @@ const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำ�
 <h4>วิทยาเขต</h4><dl>${CODES.map(k=>`<div><dt class="cp" style="background:var(--${k})">${k}</dt><dd>วิทยาเขต${CAMP[k]}${k==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</dd></div>`).join('')}</dl>
 <h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
 <h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย A · <code>H</code> = สาย B · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
-<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread) บันทึกสูงสุด 250</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม (เกมละไม่เกิน 250) ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง นับเป็นชนะ 2 แต้ม ผลต่าง +100</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
+<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread) บันทึกสูงสุด 250</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม (เกมละไม่เกิน 250) ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง นับเป็นชนะ 2 แต้ม ผลต่าง +100 และคะแนนรวม +100</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
  const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
