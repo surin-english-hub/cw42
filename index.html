@@ -239,6 +239,7 @@ function phLabel(ph){
 /* มติ 7 ธ.ค.: ใช้เวลาเกิน 27 นาที (นาฬิกา -5:00) ปรับแพ้เกมนั้น
    คิดคะแนนตามแนว NASPA ข้อ 5.G: ฝ่ายที่ถูกปรับแพ้ถูกหักเต็มเพดาน (5 นาที = 50 คะแนน)
    ถ้าอีกฝ่ายยังคะแนนน้อยกว่า ให้ปรับคะแนนอีกฝ่ายเป็นชนะ 1 คะแนน */
+const BYE_SPREAD=100;
 function adj(r){let fa=r.a-10*Math.min(r.pa||0,5),fb=r.b-10*Math.min(r.pb||0,5);
  if(r.ff==='a'){fa=r.a-50;if(fb<=fa)fb=fa+1}else if(r.ff==='b'){fb=r.b-50;if(fa<=fb)fa=fb+1}
  return{fa,fb}}
@@ -249,7 +250,10 @@ function table(cat,grp,ctx){
  for(const[ph,code]of Object.entries(pm)){if(grp&&ph[0]!==grp)continue;if(!grp&&ph[0]!=='P')continue;rows[code]={code,sched:0,gp:0,w:0,d:0,l:0,pts:0,spr:0,tot:0,hi:0}}
  const ms=matches(f).filter(m=>m.cat===cat&&(m.stage==='RR'||m.stage==='GR')&&(!grp||m.group===grp));
  let done=0,need=0;
- for(const m of ms){const A=pm[m.a],B=pm[m.b];if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
+ for(const m of ms){const A=pm[m.a],B=pm[m.b];
+  /* กฎเพิ่มเติม 8 ธ.ค. 2569: ผู้ที่ได้ BYE นับเป็นชนะ (2 แต้ม) ผลต่าง +100 เมื่อถึงเวลาของรอบนั้น */
+  if((A&&!B&&isBye(cat,m.b))||(B&&!A&&isBye(cat,m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
+  if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
   for(const[me,op,my,th]of[[A,B,g.fa,g.fb],[B,A,g.fb,g.fa]]){const r=rows[me];r.gp++;r.tot+=my;r.spr+=my-th;r.hi=Math.max(r.hi,my);if(my>th){r.w++;r.pts+=2}else if(my===th){r.d++;r.pts+=1}else r.l++}}
  const list=Object.values(rows);const uneq=new Set(list.map(r=>r.sched)).size>1;
  const k1=r=>uneq?(r.gp?r.pts/r.gp:0):r.pts,k2=r=>uneq?(r.gp?r.spr/r.gp:0):r.spr;
@@ -288,7 +292,7 @@ const side=(cat,ph)=>state()[cat].ph[ph]||(isBye(cat,ph)?'BYE':null);
 function name(code){const e=entries()[code];return e?e.names:''}
 function campusOf(code){return code?code.split('-')[1]:''}
 function who(code,ph){if(code==='BYE')return'<span class="muted">BYE (ไม่มีคู่แข่ง)</span>';return code?`<span class="cp"><i style="background:var(--${campusOf(code)})"></i>${esc(code)}</span> <span class="nm">${esc(name(code))}</span>`:`<span class="muted">${esc(phLabel(ph))}</span>`}
-function mStatus(m){if(side(m.cat,m.a)==='BYE'||side(m.cat,m.b)==='BYE')return['idle','BYE'];const r=results()[m.id];if(r&&r.status==='confirmed')return['ok','ยืนยันแล้ว ✔'];if(r)return['wait','รอตรวจ ⚠'];const t0=slotDate(m.day,m.time),n=now();if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล'];return['idle','รอแข่ง']}
+function mStatus(m){if(side(m.cat,m.a)==='BYE'||side(m.cat,m.b)==='BYE')return['idle','BYE · ชนะ +100'];const r=results()[m.id];if(r&&r.status==='confirmed')return['ok','ยืนยันแล้ว ✔'];if(r)return['wait','รอตรวจ ⚠'];const t0=slotDate(m.day,m.time),n=now();if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล'];return['idle','รอแข่ง']}
 function medals(){const t={};for(const c of CODES)t[c]={c,g:0,s:0,b:0};for(const o of Object.values(state())){if(o.status==='pending')continue;t[campusOf(o.med.g)].g++;t[campusOf(o.med.s)].s++;t[campusOf(o.med.b)].b++}
  return Object.values(t).sort((x,y)=>y.g-x.g||y.s-x.s||y.b-x.b||x.c.localeCompare(y.c))}
 function dayNow(){const n=now();for(const d of[1,2]){const[y,m,dd]=DATES[d];if(n.getFullYear()===y&&n.getMonth()===m&&n.getDate()===dd)return d}return n<slotDate(1,'00:00')?0:3}
@@ -300,7 +304,7 @@ const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำ�
 <h4>วิทยาเขต</h4><dl>${CODES.map(k=>`<div><dt class="cp" style="background:var(--${k})">${k}</dt><dd>วิทยาเขต${CAMP[k]}${k==='SRN'?' <small class="muted">(เจ้าภาพ)</small>':''}</dd></div>`).join('')}</dl>
 <h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
 <h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย A · <code>H</code> = สาย B · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
-<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง ได้พักรอบนั้น</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
+<h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread)</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง นับเป็นชนะ 2 แต้ม ผลต่าง +100</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
  const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
