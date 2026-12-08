@@ -54,6 +54,8 @@ window.CW42.RESULT_FIX = {
 window.CW42.SINGLE_FINAL = { WD: true };
 /* ผลเป็นทางการ (ใช้จนกว่าจะใส่ "ใช่" ในแท็บ Config ช่อง official_xx) · WD รับรอง 15:27 พ้นระยะประท้วง */
 window.CW42.OFFICIAL_FIX = { WD: true };
+/* ประกาศบนเว็บ (ใช้เมื่อช่อง notice ในแท็บ Config ว่าง) · 8 ธ.ค. 15:45 */
+window.CW42.NOTICE = 'ประกาศผล 8 ธ.ค. 2569 · คู่หญิง (ผลเป็นทางการ): 🥇 WD-KKC-01 ขอนแก่น · 🥈 WD-KKC-02 ขอนแก่น · 🥉 WD-SRN-01 สุรินทร์ · คู่ชาย ชิงอันดับ 3: 🥉 MD-KKC-02 ขอนแก่น · กำลังแข่งชิงชนะเลิศคู่ชาย (2 เกม) · คู่ผสมรอบแบ่งสายเริ่มแล้ว แข่งต่อเนื่องไม่ยึดเวลาในตาราง';
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -522,7 +524,7 @@ function readResults(rows,hdr){/* หาคอลัมน์จากหัว�
 function fixResults(){const F=window.CW42.RESULT_FIX||{},out={};for(const[id,f]of Object.entries(F)){if(!Number.isFinite(f.a)||!Number.isFinite(f.b))continue;const pa=f.pa||0,pb=f.pb||0;out[id.toUpperCase()]={a:f.a,b:f.b,pa,pb,ff:f.ff||(pa>5?'a':pb>5?'b':null),status:f.status==='confirmed'?'confirmed':'pending'}}return out}
 function fixEntries(E){const F=window.CW42.ENTRY_FIX||{};for(const[c,f]of Object.entries(F)){const m=c.match(/^(MS|WS|MD|WD|XD)-([A-Z]+)-0([12])$/);if(!m)continue;E[c]=Object.assign({code:c,cat:m[1],campus:m[2],names:'',posA:null,posB:null},E[c]||{},f)}return E}
 async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
-  for(const k of Object.keys(window.CW42.OFFICIAL_FIX||{}))if(window.CW42.OFFICIAL_FIX[k])c.official[k]=true;S.config=c;S.notice=notice;S.entries=fixEntries(readEntries(en.slice(1)));S.results=Object.assign(fixResults(),readResults(rs.slice(1),rs.hdr));S.ok=true;S.err='';S.last=new Date()}
+  for(const k of Object.keys(window.CW42.OFFICIAL_FIX||{}))if(window.CW42.OFFICIAL_FIX[k])c.official[k]=true;S.config=c;S.notice=notice||window.CW42.NOTICE||'';S.entries=fixEntries(readEntries(en.slice(1)));S.results=Object.assign(fixResults(),readResults(rs.slice(1),rs.hdr));S.ok=true;S.err='';S.last=new Date()}
  catch(e){S.ok=false;S.err=e.message||String(e)}S.loading=false;
  if(!document.activeElement||!document.activeElement.matches('input,select'))refresh()}
 
