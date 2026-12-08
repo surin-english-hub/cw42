@@ -133,6 +133,17 @@ dialog::backdrop{background:rgba(10,15,30,.6)}
 #qrbox{background:#fff;padding:14px;display:inline-block;border-radius:10px}
 
 /* TV mode */
+.bdw{margin:6px 0 12px}.bd{border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.bd thead th{text-align:center;font:600 14px Prompt,sans-serif;border:0;padding:4px}.bd thead th:first-child{width:118px}
+.bd td,.bd th{border:0;vertical-align:top}.btm{position:sticky;left:0;z-index:1;padding:8px 6px!important;background:var(--soft);border-radius:10px;font-weight:400}
+.btm b{display:block;font:700 22px Prompt,sans-serif;font-variant-numeric:tabular-nums}.btm small{display:block;color:var(--mut);font-size:12px;margin-top:4px;line-height:1.3}
+.bc{border:1px solid var(--line)!important;border-radius:10px;padding:6px 7px!important;font-size:14px;line-height:1.35;background:var(--bg)}
+.bc.ok{background:var(--okBg)}.bc.play{background:var(--playBg);border-color:var(--play)!important}.bc.wait{background:var(--warnBg)}
+.bh{display:flex;gap:5px;align-items:center;justify-content:space-between;margin-bottom:3px}.bst{font-size:12px;color:var(--mut);white-space:nowrap}
+.bt{display:flex;justify-content:space-between;gap:4px;align-items:center}.bt .cp{font-size:14px}.bt.w .cp{text-decoration:underline 2px}.bs{font:700 15px Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.bph{font-size:12px}.bl{font-size:11px;color:var(--mut);margin-top:2px}.be{background:transparent}
+.bd tr.now .btm{background:var(--playBg);outline:2px solid var(--play)}.bd tr.nx .btm{outline:2px dashed var(--mut)}
+html.tv .bd{font-size:18px}html.tv .bc{font-size:17px}html.tv .bt .cp{font-size:18px}html.tv .bs{font-size:20px}html.tv .btm b{font-size:28px}
 html.tv body{font-size:22px}html.tv .tabs{display:none}html.tv h2{font-size:44px}html.tv th{font-size:18px}html.tv td{padding:14px 12px}html.tv footer{display:none}
 html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
 </style>
@@ -154,7 +165,7 @@ html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="หน้าหลัก">
-  <a href="#medals">ตารางเหรียญ</a><a href="#live">กำลังแข่ง</a><a href="#standings">ตารางอันดับ</a><a href="#schedule">ตารางแข่งขัน / ค้นหาชื่อ</a><a href="#results">ผลล่าสุด</a>
+  <a href="#medals">ตารางเหรียญ</a><a href="#live">กำลังแข่ง</a><a href="#standings">ตารางอันดับ</a><a href="#board">กระดานตารางเรียลไทม์</a><a href="#schedule">ตารางแข่งขัน / ค้นหาชื่อ</a><a href="#results">ผลล่าสุด</a>
  </nav>
 </header>
 <div class="stripe" aria-hidden="true"></div>
@@ -368,6 +379,33 @@ V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DA
  <select id="scat" aria-label="กรองประเภท"><option value="">ทุกประเภท</option>${CATS.map(c=>`<option value="${c.k}"${fc===c.k?' selected':''}>${c.k} ${c.th} (${CATDAY[c.k]})</option>`).join('')}</select>
  <input id="q" type="search" placeholder="ค้นหาชื่อหรือรหัส (ทั้งสองวัน)" value="${esc(S.ui.q)}" aria-label="ค้นหาชื่อหรือรหัส"></div>${all||'<p class="muted">ไม่พบเกมที่ตรงกับคำค้น</p>'}`};
 
+/* ---------- กระดานตารางแข่งขันเรียลไทม์ (เวลา × โต๊ะ) ---------- */
+function shortStage(m){const p=m.id.split('-')[1];
+ if(m.stage==='GR')return'สาย '+GTH[m.group]+' · R'+m.round;if(m.stage==='RR')return'รอบ '+m.round;
+ if(m.stage==='SF')return'รองฯ คู่ '+p.slice(2);if(m.stage==='BR')return'ชิงที่ 3';if(m.stage==='F')return'ชิง เกม '+p.slice(1);return STAGE[m.stage]}
+function bdSide(code,ph,sc,win){const s=sc===''||sc==null?'':`<b class="bs">${sc}</b>`;
+ if(code==='BYE')return`<div class="bt"><span class="muted">BYE</span>${s}</div>`;
+ if(!code)return`<div class="bt"><span class="muted bph">${esc(phLabel(ph).replace('ตำแหน่ง ','#'))}</span>${s}</div>`;
+ return`<div class="bt${win?' w':''}"><span class="cp"><i style="background:var(--${campusOf(code)})"></i>${esc(code.slice(3))}</span>${s}</div>`}
+V.board=()=>{const f=fmt(),n=now();let d=S.ui.bday||dayNow();if(d===0)d=1;if(d===3)d=2;
+ const ms=matches(f).filter(m=>m.day===d),tabs=[...new Set(ms.map(m=>m.table))].sort((a,b)=>a-b),slots=[...new Set(ms.map(m=>m.slot))].sort((a,b)=>a-b);
+ const st=s=>{const t0=slotDate(d,TM(f,d,s)),sm=ms.filter(m=>m.slot===s),real=sm.filter(m=>mStatus(m)[1].indexOf('BYE')<0),ok=real.filter(m=>results()[m.id]?.status==='confirmed').length;
+  if(real.length&&ok===real.length&&n>=t0)return['ok','จบแล้ว'];if(n>=t0&&n<new Date(+t0+3600e3))return['play','กำลังแข่ง'];if(n>=t0)return['wait','รอผล '+(real.length-ok)+' โต๊ะ'];return['idle','รอแข่ง']};
+ const nxt=slots.find(s=>slotDate(d,TM(f,d,s))>n);
+ let cnt={ok:0,play:0,wait:0,all:0};
+ const rows=slots.map(s=>{const[scl,slab]=st(s),t=TM(f,d,s),cur=scl==='play';
+  const cells=tabs.map(tb=>{const m=ms.find(x=>x.slot===s&&x.table===tb);if(!m)return'<td class="be"></td>';
+   const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b),g=r?adj(r):null;
+   if(lab.indexOf('BYE')<0){cnt.all++;if(cls==='ok')cnt.ok++;else if(cls==='play')cnt.play++;else if(cls==='wait')cnt.wait++}
+   const win=g&&r.status==='confirmed'?(g.fa>g.fb?'a':g.fb>g.fa?'b':''):'';
+   return`<td class="bc ${cls}"><div class="bh"><span class="catb">${m.cat}</span><span class="bst">${esc(shortStage(m))}</span></div>${bdSide(A,m.a,g?g.fa:'',win==='a')}${bdSide(B,m.b,g?g.fb:'',win==='b')}<div class="bl">${esc(lab)}</div></td>`}).join('');
+  return`<tr class="${cur?'now':''}${s===nxt?' nx':''}"><th class="btm" scope="row"><b>${t}</b><span class="st ${scl}">${esc(slab)}</span>${s===nxt?'<small>ถัดไป · เรียกตัว '+hm(new Date(+slotDate(d,t)-600e3))+'</small>':''}</th>${cells}</tr>`}).join('');
+ const seg=`<div class="seg" role="group" aria-label="เลือกวัน">${[1,2].map(x=>`<button type="button" data-bday="${x}" aria-pressed="${x===d}">${DSHORT[x]}</button>`).join('')}</div>`;
+ return`<h2>กระดานตารางแข่งขัน · ${DLABEL[d]}</h2><p class="sub">อัปเดตอัตโนมัติทุก ${REFRESH} วินาที · แถวบนของแต่ละช่อง = ฝ่ายเริ่มก่อน · ตัวหนา = คะแนนหลังหักเวลา · ช่องสีเขียว = ยืนยันผลแล้ว</p>
+ <div class="kpis"><div><b>${cnt.ok}/${cnt.all}</b><span>เกมยืนยันผลแล้ว</span></div><div><b>${cnt.play}</b><span>โต๊ะกำลังแข่ง</span></div><div><b>${cnt.wait}</b><span>รอผล / รอตรวจ</span></div>${nxt?`<div><b>${TM(f,d,nxt)}</b><span>ช่วงถัดไปเริ่ม</span></div>`:''}</div>
+ ${seg}<div class="scroll bdw"><table class="bd" style="min-width:${126+tabs.length*136}px"><thead><tr><th>เวลา</th>${tabs.map(t=>`<th>โต๊ะ ${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="muted" style="font-size:14px">สถานะ: <span class="st idle">รอแข่ง</span> <span class="st play">กำลังแข่ง</span> <span class="st wait">รอผล / รอตรวจ ⚠</span> <span class="st ok">ยืนยันแล้ว ✔</span> · BYE นับชนะ 2 แต้ม ผลต่าง +100</p>`};
+
 V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,b)=>b.day-a.day||b.slot-a.slot||a.table-b.table).slice(0,80);
  return`<h2>ผลล่าสุด</h2><p class="sub">เรียงจากช่วงเวลาล่าสุด · คะแนนหลังหักเวลาเกิน 10 คะแนน/นาที · ผลรอตรวจยังไม่นำไปคิดอันดับ</p><p class="row"><button class="btn sm" type="button" data-copy="res">คัดลอกผลวันนี้สำหรับ LINE</button></p>
  <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],{fa,fb}=adj(r);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${fa} – ${fb}</b>${r.ff?' <small class="muted">ปรับแพ้เกินเวลา</small>':r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${fa-fb>0?'+':''}${fa-fb}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
@@ -396,10 +434,10 @@ function render(){const v=S.view;document.querySelectorAll('#tabs a').forEach(a=
 function route(){const h=location.hash.slice(1);S.view=V[h]?h:'medals';render()}
 addEventListener('hashchange',route);
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.cat){S.ui.cat=d.cat;render()}else if(d.sday){S.ui.sday=+d.sday;S.ui.scat='';render()}else if(d.copy)copyText(d.copy)});
+ if(d.cat){S.ui.cat=d.cat;render()}else if(d.bday){S.ui.bday=+d.bday;render()}else if(d.sday){S.ui.sday=+d.sday;S.ui.scat='';render()}else if(d.copy)copyText(d.copy)});
 $('#view').addEventListener('change',e=>{if(e.target.id==='scat'){S.ui.scat=e.target.value;if(S.ui.scat)S.ui.sday=DAYOF[S.ui.scat];render()}});
 $('#view').addEventListener('input',e=>{if(e.target.id==='q'){S.ui.q=e.target.value;render()}});
-const ROT=['medals','live','standings'];
+const ROT=['medals','live','board','standings'];
 function setTV(on){S.tv=on;document.documentElement.classList.toggle('tv',on);$('#tvBtn').textContent=on?'ออกจากโหมดจอใหญ่':'โหมดจอใหญ่'}
 $('#tvBtn').addEventListener('click',()=>{setTV(!S.tv);try{S.tv?document.documentElement.requestFullscreen?.().catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch(e){}});
 if(Q.has('tv'))setTV(true);
