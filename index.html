@@ -86,14 +86,23 @@ window.CW42.RESULT_FIX = {
   'MS-H2-1': { a: 429, b: 162, status: 'confirmed' }, /* NMA-02 – SRN-02 (ยืนยัน 12:55 · ผลต่างบันทึก 250) */
   /* จากไฟล์ Excel update 13:45 (ส่ง 13:41) */
   'WS-G3-2': { a: 318, b: 348, status: 'confirmed' }, /* SRN-01 – NMA-01 (แข่ง 11:00 โต๊ะ 4) */
-  'WS-G1-2': { a: 370, b: 339, status: 'confirmed' } /* NMA-01 – KKC-01 */
+  'WS-G1-2': { a: 370, b: 339, status: 'confirmed' }, /* NMA-01 – KKC-01 */
+  /* จากไฟล์ Excel update 14:23 (ผลรอบแบ่งสายครบ) · 2 เกมที่ยังไม่มีบนเว็บ */
+  'MS-H3-1': { a: 261, b: 341, status: 'confirmed' }, /* KKC-02 – NMA-02 */
+  'WS-G2-1': { a: 233, b: 422, status: 'confirmed' }, /* SKC-01 – NMA-01 */
+  /* รองชนะเลิศประเภทบุคคล 15:00 (จากไฟล์ Excel update 15:45) · wo = ฝ่ายที่ถอนตัว (อีกฝ่ายชนะผ่าน ไม่มีคะแนน) */
+  'MS-SF1': { a: 239, b: 348, status: 'confirmed' }, /* NMA-01 – KKC-02 */
+  'MS-SF2': { wo: 'b', status: 'confirmed' }, /* NMA-02 ชนะผ่าน · MS-SRN-01 ขอถอนตัว ไม่แข่งต่อ (แจ้ง 14:37–14:39) */
+  'MS-BR': { wo: 'b', status: 'confirmed' }, /* NMA-01 ได้อันดับ 3 โดยไม่ต้องแข่ง · MS-SRN-01 ถอนตัว */
+  'WS-SF1': { a: 319, b: 347, status: 'confirmed' }, /* NMA-01 – KKC-02 */
+  'WS-SF2': { a: 327, b: 362, status: 'confirmed' } /* NMA-02 – SRN-01 */
 };
 /* 8 ธ.ค. 14:35: WD ชิงชนะเลิศเกมเดียว (KKC-01 พบ KKC-02 ทีมวิทยาเขตเดียวกัน · คณะกรรมการเห็นชอบ) · MD ยังชิง 2 เกม */
 window.CW42.SINGLE_FINAL = { WD: true };
 /* ผลเป็นทางการ (ใช้จนกว่าจะใส่ "ใช่" ในแท็บ Config ช่อง official_xx) · WD รับรอง 15:27 พ้นระยะประท้วง */
 window.CW42.OFFICIAL_FIX = { WD: true, MD: true, XD: true }; /* MD รับรองเป็นทางการ 9 ธ.ค. 00:46 · XD พ้นระยะประท้วง เป็นทางการ 9 ธ.ค. 14:07 */
 /* ประกาศบนเว็บ (ใช้เมื่อช่อง notice ในแท็บ Config ว่าง) · 8 ธ.ค. 18:58 · แก้ 9 ธ.ค. 10:07 (เลื่อนเวลา +30 นาที) */
-window.CW42.NOTICE = '📣 ประกาศผลการแข่งขันอย่างเป็นทางการ ประเภทคู่หญิง คู่ชาย และคู่ผสม (ผู้อำนวยการแข่งขันลงนามรับรองแล้ว 9 ธ.ค. 2569) · ดูรายชื่อผู้ได้รับเหรียญที่หน้าตารางเหรียญ · ⏰ 9 ธ.ค. เริ่มช้า 30 นาที เลื่อนเวลาทุกรอบ +30 นาที: 09:00 · 10:00 · 11:00 · 12:00 · พักกลางวัน 13:00 · 14:00 · 15:00 · 16:00 · 17:00 · 18:00 (จบประมาณ 19:00 น.)';
+window.CW42.NOTICE = '📣 ประกาศผลการแข่งขันอย่างเป็นทางการ ประเภทคู่หญิง คู่ชาย และคู่ผสม (ผู้อำนวยการแข่งขันลงนามรับรองแล้ว 9 ธ.ค. 2569) · ดูรายชื่อผู้ได้รับเหรียญที่หน้าตารางเหรียญ · ⏰ 9 ธ.ค. เริ่มช้า 30 นาที เลื่อนเวลาทุกรอบ +30 นาที: 09:00 · 10:00 · 11:00 · 12:00 · พักกลางวัน 13:00 · 14:00 · 15:00 · 16:00 · 17:00 (จบประมาณ 18:00 น.) · ประเภทบุคคล: รองชนะเลิศทุกคู่แข่งพร้อมกัน 15:00 · ชิงอันดับ 3 / ชิงชนะเลิศเกม 1 เวลา 16:00 · ชิงชนะเลิศเกม 2 เวลา 17:00 · MS-SRN-01 ขอถอนตัวตั้งแต่รอบรองชนะเลิศ';
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -321,7 +330,7 @@ function buildSched(){
   'WS-G1-1':[1,2],'WS-G2-2':[2,2],'WS-G3-1':[3,2],'WS-G1-2':[4,2],'WS-G2-1':[5,2],'WS-G3-2':[3,4], /* 9 ธ.ค. 11:06: SRN-01 – NMA-01 ขอแข่งเร็วขึ้นเป็น 11:00 โต๊ะ 4 (เดิม 15:00 โต๊ะ 2) */
   'WS-H1-2':[1,6],'WS-H2-2':[2,6],'WS-H3-2':[3,6],'WS-H1-1':[1,8],'WS-H2-1':[2,7],'WS-H3-1':[3,7],
   'MS-SF1':[6,3],'MS-SF2':[6,4],'MS-F1':[7,3],'MS-BR':[7,4],'MS-F2':[8,3],
-  'WS-SF1':[7,5],'WS-SF2':[7,6],'WS-F1':[8,5],'WS-BR':[8,6],'WS-F2':[9,5]};
+  'WS-SF1':[6,5],'WS-SF2':[6,6],'WS-F1':[7,5],'WS-BR':[7,6],'WS-F2':[8,5]}; /* 9 ธ.ค. 14:28: รองฯ MS+WS แข่งพร้อมกัน 15:00 · WS เลื่อนขึ้น 1 ช่อง */
  for(const r of B){const o=D2[r[0]];if(o&&r[1]===2){r[2]=o[0];r[3]=o[1]}}
  for(const c of Object.keys(window.CW42.SINGLE_FINAL||{})){const i=B.findIndex(r=>r[0]===c+'-F2');if(i>=0)B.splice(i,1)}
  const SW={MS:'MD',MD:'MS',WS:'WD',WD:'WS'};
@@ -376,9 +385,11 @@ const SPREAD_CAP=250,cap=d=>Math.max(-SPREAD_CAP,Math.min(SPREAD_CAP,d));
 function adj(r){let fa=r.a-10*Math.min(r.pa||0,5),fb=r.b-10*Math.min(r.pb||0,5);
  if(r.ff==='a'){fa=r.a-50;if(fb<=fa)fb=fa+1}else if(r.ff==='b'){fb=r.b-50;if(fa<=fb)fa=fb+1}
  return{fa,fb}}
-function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
+/* 9 ธ.ค. 15:50: ชนะผ่าน (wo = ฝ่ายที่ถอนตัว) ไม่มีคะแนน ไม่นับผลต่าง */
+const woW=r=>r.wo==='a'?'b':'a',woT=(g,k)=>g.wo===k?'ถอนตัว':'ชนะผ่าน',scT=(g,k)=>g.wo?woT(g,k):g['f'+k];
+function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;if(r.wo)return{fa:0,fb:0,w:woW(r),wo:r.wo};const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
 /* 9 ธ.ค.: ผลสด (ไม่เป็นทางการ) รวมผลที่ยังรอตรวจ */
-function gameAny(id){const r=results()[id];if(!r)return null;const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d',pend:r.status!=='confirmed'}}
+function gameAny(id){const r=results()[id];if(!r)return null;if(r.wo)return{fa:0,fb:0,w:woW(r),wo:r.wo,pend:r.status!=='confirmed'};const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d',pend:r.status!=='confirmed'}}
 function posMap(cat){const f=fmt(),m={};for(const e of Object.values(entries())){if(e.cat!==cat)continue;const p=f==='A'?(e.posA?'P'+e.posA:null):e.posB;if(p)m[p]=e.code}return m}
 function table(cat,grp,ctx){
  const f=fmt(),pm=ctx.pm,rows={};
@@ -481,7 +492,7 @@ V.live=()=>{const f=fmt(),n=now();let d=dayNow();
 function stTable(t){if(!t.rows.length)return'<p class="muted">ยังไม่มีผลจับฉลากสำหรับประเภทนี้</p>';
  return`<div class="scroll"><table class="stack"><thead><tr><th class="n">อันดับ</th><th>ผู้แข่งขัน</th><th class="n">แข่ง</th><th class="n">ชนะ-เสมอ-แพ้</th><th class="n">คะแนน</th><th class="n">ผลต่างสะสม</th><th class="n">คะแนนรวม</th><th class="n">สูงสุด/เกม</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td class="n" data-l="อันดับ"><b>${r.rank}</b>${r.tie?' <span class="st wait">เสมอ</span>':''}</td><td data-l="ผู้แข่งขัน">${who(r.code,'')}</td><td class="n" data-l="แข่ง">${r.gp}/${r.sched}</td><td class="n" data-l="ชนะ-เสมอ-แพ้">${r.w}-${r.d}-${r.l}</td><td class="n" data-l="คะแนน"><b>${r.pts}</b></td><td class="n" data-l="ผลต่างสะสม">${r.spr>0?'+':''}${r.spr}</td><td class="n" data-l="คะแนนรวม">${r.tot}</td><td class="n" data-l="สูงสุด/เกม">${r.hi}</td></tr>`).join('')}</tbody></table></div>
  <p class="muted" style="font-size:14px">คำนวณจากผลที่ยืนยันแล้ว ${t.done}/${t.need} เกม · ชนะ 2 เสมอ 1 แพ้ 0 แล้วใช้ผลต่างสะสม${t.uneq?' · มีรายการได้ BYE จึงเรียงด้วยค่าเฉลี่ยต่อเกม':''}</p>`}
-function koLine(cat,id,a,b){const A=side(cat,a),B=side(cat,b),g=game(id),r=results()[id];const sc=k=>r?r[k]-10*(r['p'+k]||0):'–';const w=g?(g.w==='a'?A:g.w==='b'?B:null):null;
+function koLine(cat,id,a,b){const A=side(cat,a),B=side(cat,b),g=game(id),r=results()[id];const sc=k=>r?(r.wo?(r.wo===k?'ถอนตัว':'ชนะผ่าน'):r[k]-10*(r['p'+k]||0)):'–';const w=g?(g.w==='a'?A:g.w==='b'?B:null):null;
  return`<div class="kl${w&&w===A?' w':''}"><span>${who(A,a)}</span><span class="n">${sc('a')}</span></div><div class="kl${w&&w===B?' w':''}"><span>${who(B,b)}</span><span class="n">${sc('b')}</span></div>`}
 /* ---------- ตารางคะแนนสด (แบบเดียวกับ Excel หลังบ้าน) · รวมผลรอตรวจ ⚠ ไม่เป็นทางการ ---------- */
 function liveGrid(cat,grp,pm){const ctx={pm,live:true},t=table(cat,grp,ctx),f=fmt(),n=now();
@@ -522,7 +533,7 @@ V.score=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const pend=Object.values(results()).filter(r=>r.status!=='confirmed').length;
  const ko=f==='B'?['SF1','SF2','BR','F1'].concat(SF1G(c)?[]:['F2']).map(p=>{const m=matches(f).find(x=>x.id===c+'-'+p);if(!m)return'';const A=side(c,m.a),B=side(c,m.b),g=gameAny(m.id);
   return`<div class="kg"><h4>${{SF1:'รองชนะเลิศ คู่ 1',SF2:'รองชนะเลิศ คู่ 2',BR:'ชิงอันดับ 3',F1:SF1G(c)?'ชิงชนะเลิศ (เกมเดียว)':'ชิงชนะเลิศ เกม 1',F2:'ชิงชนะเลิศ เกม 2'}[p]} <small class="muted">${m.time} น.</small>${g&&g.pend?' <span class="st wait">รอตรวจ ⚠</span>':g?' <span class="st ok">ยืนยันแล้ว ✔</span>':''}</h4>
-  <div class="kl${g&&g.w==='a'?' w':''}"><span>${who(A,m.a)}</span><span class="n">${g?g.fa:'–'}</span></div><div class="kl${g&&g.w==='b'?' w':''}"><span>${who(B,m.b)}</span><span class="n">${g?g.fb:'–'}</span></div>${koResult(c,p,o,A,B,g)}</div>`}).join(''):'';
+  <div class="kl${g&&g.w==='a'?' w':''}"><span>${who(A,m.a)}</span><span class="n">${g?scT(g,'a'):'–'}</span></div><div class="kl${g&&g.w==='b'?' w':''}"><span>${who(B,m.b)}</span><span class="n">${g?scT(g,'b'):'–'}</span></div>${koResult(c,p,o,A,B,g)}</div>`}).join(''):'';
  const body=f==='B'?`<h3>สาย A · ${CAT[c].th} (${c})</h3>${liveGrid(c,'G',o.pm)}<h3>สาย B · ${CAT[c].th} (${c})</h3>${liveGrid(c,'H',o.pm)}<h3>รอบรองชนะเลิศและรอบชิง</h3><div class="ko">${ko}</div>${podium(c,o)?'<h3>สรุปผลการแข่งขัน</h3>'+podium(c,o):''}`:'<p class="muted">ใช้กับรูปแบบแบ่งสายเท่านั้น</p>';
  return`<h2>ตารางคะแนนสด · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2>
  <p class="note">ผลไม่เป็นทางการ · ขึ้นเว็บภายใน ${REFRESH} วินาทีหลังเจ้าหน้าที่กรอกคะแนนในชีตบันทึกผล · ช่องมี ⚠ = รอกรรมการตรวจใบบันทึกผล${pend?` (ตอนนี้ ${pend} เกม)`:''} · อันดับที่ใช้จับคู่และมอบเหรียญดูที่แท็บ "ตารางอันดับ" ซึ่งนับเฉพาะผลที่ยืนยันแล้ว</p>${seg}${body}`};
@@ -545,7 +556,7 @@ V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
 const FRAME={A1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['19:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ · แต่ละประเภทนับ 30 นาทีหลังเกมชิงชนะเลิศของตัวเอง']],
  A2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
  B1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','WD จบ (ชิงชนะเลิศเกมเดียว) · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['16:00','XD รอบแบ่งสาย 3 รอบ (16:00 · 17:00 · 18:00)','จบประมาณ 19:00'],['17:00','MD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
- B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:00','XD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['13:00','พักกลางวัน','ห้อง 2307'],['19:00','MS · WS จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
+ B2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:00','XD จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ'],['13:00','พักกลางวัน','ห้อง 2307'],['18:00','MS · WS จบ · ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']]};
 const DAYOF={MD:1,WD:1,XD:1,MS:2,WS:2},DSHORT={1:'8 ธ.ค.',2:'9 ธ.ค.'},CATDAY={MD:'8 ธ.ค.',WD:'8 ธ.ค.',XD:'8–9 ธ.ค.',MS:'9 ธ.ค.',WS:'9 ธ.ค.'};
 V.schedule=()=>{const f=fmt(),q=S.ui.q.trim().toLowerCase(),fc=S.ui.scat,d=fc?DAYOF[fc]:(S.ui.sday||(new Date(Date.now()+NOW0)<slotDate(2,'00:00')?1:2));
  // ค้นหาชื่อ/รหัส = ค้นทั้งสองวัน · ไม่ค้นหา = แสดงเฉพาะวันที่เลือก
@@ -582,7 +593,7 @@ V.board=()=>{const f=fmt(),n=now();let d=S.ui.bday||dayNow();if(d===0)d=1;if(d==
    const[cls,lab]=mStatus(m),r=results()[m.id],A=side(m.cat,m.a),B=side(m.cat,m.b),g=r?adj(r):null;
    if(lab.indexOf('BYE')<0){cnt.all++;if(cls==='ok')cnt.ok++;else if(cls==='play')cnt.play++;else if(cls==='wait')cnt.wait++}
    const win=g&&r.status==='confirmed'?(g.fa>g.fb?'a':g.fb>g.fa?'b':''):'';
-   return`<td class="bc ${cls}"><div class="bh"><span class="catb">${m.cat}</span><span class="bst">${esc(shortStage(m))}</span></div>${bdSide(A,m.a,g?g.fa:'',win==='a')}${bdSide(B,m.b,g?g.fb:'',win==='b')}<div class="bl">${esc(lab)}</div></td>`}).join('');
+   return`<td class="bc ${cls}"><div class="bh"><span class="catb">${m.cat}</span><span class="bst">${esc(shortStage(m))}</span></div>${bdSide(A,m.a,g?scT(g,'a'):'',win==='a')}${bdSide(B,m.b,g?scT(g,'b'):'',win==='b')}<div class="bl">${esc(lab)}</div></td>`}).join('');
   return`<tr class="${cur?'now':''}${s===nxt?' nx':''}"><th class="btm" scope="row"><b>${t}</b><span class="st ${scl}">${esc(slab)}</span>${s===nxt?'<small>ถัดไป · เรียกตัว '+hm(new Date(+slotDate(d,t)-600e3))+'</small>':''}</th>${cells}</tr>`}).join('');
  const seg=`<div class="seg" role="group" aria-label="เลือกวัน">${[1,2].map(x=>`<button type="button" data-bday="${x}" aria-pressed="${x===d}">${DSHORT[x]}</button>`).join('')}</div>`;
  return`<h2>กระดานตารางแข่งขัน · ${DLABEL[d]}</h2><p class="sub">อัปเดตอัตโนมัติทุก ${REFRESH} วินาที · แถวบนของแต่ละช่อง = ฝ่ายเริ่มก่อน · ตัวหนา = คะแนนหลังหักเวลา · ช่องสีเขียว = ยืนยันผลแล้ว</p>
@@ -592,13 +603,13 @@ V.board=()=>{const f=fmt(),n=now();let d=S.ui.bday||dayNow();if(d===0)d=1;if(d==
 
 V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,b)=>b.day-a.day||b.slot-a.slot||a.table-b.table).slice(0,80);
  return`<h2>ผลล่าสุด</h2><p class="sub">เรียงจากช่วงเวลาล่าสุด · คะแนนหลังหักเวลาเกิน 10 คะแนน/นาที · ผลรอตรวจยังไม่นำไปคิดอันดับ</p><p class="row"><button class="btn sm" type="button" data-copy="res">คัดลอกผลวันนี้สำหรับ LINE</button></p>
- <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],{fa,fb}=adj(r);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${fa} – ${fb}</b>${r.ff?' <small class="muted">ปรับแพ้เกินเวลา</small>':r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${cap(fa-fb)>0?'+':''}${cap(fa-fb)}${Math.abs(fa-fb)>SPREAD_CAP?' <small class="muted">(เพดาน 250)</small>':''}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
+ <div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>match_id</th><th>ฝ่ายเริ่มก่อน</th><th class="n">คะแนน</th><th>ฝ่ายที่สอง</th><th class="n">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>${list.map(m=>{const r=results()[m.id],{fa,fb}=adj(r);return`<tr><td data-l="เวลา">${m.day===1?'8':'9'} ธ.ค. ${m.time}</td><td data-l="match_id">${esc(m.id)}</td><td data-l="ฝ่ายเริ่มก่อน">${who(side(m.cat,m.a),m.a)}</td><td class="n" data-l="คะแนน"><b>${r.wo?(r.wo==='a'?'ถอนตัว – ชนะผ่าน':'ชนะผ่าน – ถอนตัว'):fa+' – '+fb}</b>${r.ff?' <small class="muted">ปรับแพ้เกินเวลา</small>':r.pa||r.pb?' <small class="muted">หักเวลา</small>':''}</td><td data-l="ฝ่ายที่สอง">${who(side(m.cat,m.b),m.b)}</td><td class="n" data-l="ผลต่าง">${r.wo?'–':(cap(fa-fb)>0?'+':'')+cap(fa-fb)}${!r.wo&&Math.abs(fa-fb)>SPREAD_CAP?' <small class="muted">(เพดาน 250)</small>':''}</td><td data-l="สถานะ"><span class="st ${r.status==='confirmed'?'ok':'wait'}">${r.status==='confirmed'?'ยืนยันแล้ว ✔':'รอตรวจ ⚠'}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">ยังไม่มีผล</td></tr>'}</tbody></table></div>`};
 
 /* ---------- copy text ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 function copyText(kind){const f=fmt();let t='';
  if(kind==='st'){const c=S.ui.cat,o=state()[c],tb=f==='A'?[o.t]:[o.tg,o.th];const P=podInfo(c,o);t=`ครอสเวิร์ด ราชมงคลอีสานเกมส์ 42\nอันดับ ${CAT[c].th} (${hm(new Date())} น.)\n`+(P?`ผลการแข่งขัน (${o.status==='official'?'เป็นทางการ':'ไม่เป็นทางการ'})\n`+P.map(([n,,rk,md,code])=>`${['','🥇','🥈','🥉'][n]} ${rk} ${code} ${name(code)}`).join('\n')+(f==='B'?'\n\nรอบแบ่งสาย\n':'\n\nรอบพบกันหมด\n'):'')+tb.map((x,i)=>(f==='B'?`สาย ${i?'ข':'ก'}\n`:'')+x.rows.map(r=>`${r.rank}. ${r.code} ${name(r.code)} · ${r.pts} คะแนน · ผลต่าง ${r.spr>0?'+':''}${r.spr}`).join('\n')).join('\n')+'\n'+location.href.split('#')[0]}
- if(kind==='res'){const d=dayNow()===2?2:1;t=`ผลการแข่งขันครอสเวิร์ด ${DLABEL[d]}\n`+matches(f).filter(m=>m.day===d&&game(m.id)).map(m=>{const g=game(m.id);return`${m.id} ${side(m.cat,m.a)} ${g.fa} – ${g.fb} ${side(m.cat,m.b)}`}).join('\n')+'\n(ผลไม่เป็นทางการจนกว่าพ้นระยะประท้วง)\n'+location.href.split('#')[0]}
+ if(kind==='res'){const d=dayNow()===2?2:1;t=`ผลการแข่งขันครอสเวิร์ด ${DLABEL[d]}\n`+matches(f).filter(m=>m.day===d&&game(m.id)).map(m=>{const g=game(m.id);return`${m.id} ${side(m.cat,m.a)} ${scT(g,'a')} – ${scT(g,'b')} ${side(m.cat,m.b)}`}).join('\n')+'\n(ผลไม่เป็นทางการจนกว่าพ้นระยะประท้วง)\n'+location.href.split('#')[0]}
  navigator.clipboard?.writeText(t).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ในหน้านี้'))}
 
 /* ---------- render & events ---------- */
@@ -650,7 +661,7 @@ function readResults(rows,hdr){/* หาคอลัมน์จากหัว�
  const out={};for(const r of rows){const id=String(r[0]||'').toUpperCase().trim();const a=num(r[cA]),b=num(r[cB]);if(!id||a===null||b===null)continue;
   const pa=num(r[cPA])||0,pb=num(r[cPB])||0,fv=cF>=0?String(r[cF]||''):'';const ff=/เริ่ม/.test(fv)||pa>5?'a':/สอง/.test(fv)||pb>5?'b':null;
    out[id]={a,b,pa,pb,ff,status:/ยืนยัน|confirm/i.test(r[cS]||'')?'confirmed':'pending'}}return out}
-function fixResults(){const F=window.CW42.RESULT_FIX||{},out={};for(const[id,f]of Object.entries(F)){if(!Number.isFinite(f.a)||!Number.isFinite(f.b))continue;const pa=f.pa||0,pb=f.pb||0;out[id.toUpperCase()]={a:f.a,b:f.b,pa,pb,ff:f.ff||(pa>5?'a':pb>5?'b':null),status:f.status==='confirmed'?'confirmed':'pending'}}return out}
+function fixResults(){const F=window.CW42.RESULT_FIX||{},out={};for(const[id,f]of Object.entries(F)){if(f.wo==='a'||f.wo==='b'){out[id.toUpperCase()]={a:0,b:0,pa:0,pb:0,ff:null,wo:f.wo,status:f.status==='confirmed'?'confirmed':'pending'};continue}if(!Number.isFinite(f.a)||!Number.isFinite(f.b))continue;const pa=f.pa||0,pb=f.pb||0;out[id.toUpperCase()]={a:f.a,b:f.b,pa,pb,ff:f.ff||(pa>5?'a':pb>5?'b':null),status:f.status==='confirmed'?'confirmed':'pending'}}return out}
 function fixEntries(E){const F=window.CW42.ENTRY_FIX||{};for(const[c,f]of Object.entries(F)){const m=c.match(/^(MS|WS|MD|WD|XD)-([A-Z]+)-0([12])$/);if(!m)continue;E[c]=Object.assign({code:c,cat:m[1],campus:m[2],names:'',posA:null,posB:null},E[c]||{},f)}return E}
 async function load(){try{const[cf,en,rs]=await Promise.all([sheet('Config'),sheet('Entries'),sheet('Results')]);const{c,notice}=readConfig(cf.slice(1));
   for(const k of Object.keys(window.CW42.OFFICIAL_FIX||{}))if(window.CW42.OFFICIAL_FIX[k])c.official[k]=true;S.config=c;S.notice=notice||window.CW42.NOTICE||'';S.entries=fixEntries(readEntries(en.slice(1)));S.results=Object.assign(fixResults(),readResults(rs.slice(1),rs.hdr));S.ok=true;S.err='';S.last=new Date()}
