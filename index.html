@@ -206,6 +206,15 @@ input,select{font:16px Sarabun,sans-serif;color:var(--ink);background:var(--bg);
 @media(max-width:600px){.slot,.ev{grid-template-columns:minmax(0,1fr);gap:6px}.slot .tm{font-size:26px}}
 .mt td{padding:7px 8px}
 .ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.pod{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px;background:var(--soft)}
+.pod h3{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pod ol{list-style:none;margin:0;padding:0}
+.pod li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pod li:first-child{border-top:0}
+.pod .md{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 17px Prompt,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.pod .rl{font-size:14px;font-weight:600;text-align:end;white-space:nowrap}
+.pod .how{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+@media(max-width:600px){.pod li{grid-template-columns:40px minmax(0,1fr)}.pod .rl{grid-column:2;text-align:start}}
 .kg{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.kg h4{margin:0 0 6px;font:600 15px Prompt,sans-serif;color:var(--mut)}
 .kl{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.kl.w{font-weight:700}
 
@@ -486,13 +495,21 @@ V.score=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const body=f==='B'?`<h3>สาย A · ${CAT[c].th} (${c})</h3>${liveGrid(c,'G',o.pm)}<h3>สาย B · ${CAT[c].th} (${c})</h3>${liveGrid(c,'H',o.pm)}<h3>รอบรองชนะเลิศและรอบชิง</h3><div class="ko">${ko}</div>`:'<p class="muted">ใช้กับรูปแบบแบ่งสายเท่านั้น</p>';
  return`<h2>ตารางคะแนนสด · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2>
  <p class="note">ผลไม่เป็นทางการ · ขึ้นเว็บภายใน ${REFRESH} วินาทีหลังเจ้าหน้าที่กรอกคะแนนในชีตบันทึกผล · ช่องมี ⚠ = รอกรรมการตรวจใบบันทึกผล${pend?` (ตอนนี้ ${pend} เกม)`:''} · อันดับที่ใช้จับคู่และมอบเหรียญดูที่แท็บ "ตารางอันดับ" ซึ่งนับเฉพาะผลที่ยืนยันแล้ว</p>${seg}${body}`};
+/* สรุปอันดับ 1–3 ของประเภท · แสดงเฉพาะประเภทที่แข่งจบแล้ว (มีผู้ได้ทอง เงิน ทองแดงครบ) */
+function podInfo(c,o){if(!o.med||!o.med.b)return null;const f=o.fin||{},br=game(c+'-BR');
+ const brHow=fmt()==='B'&&br?`ชนะชิงอันดับ 3 · ${Math.max(br.fa,br.fb)}–${Math.min(br.fa,br.fb)}`:'อันดับ 3 รอบพบกันหมด';
+ const gHow=f.how==='ชิงชนะเลิศเกมเดียว'?'ชนะชิงชนะเลิศ (เกมเดียว)':'ชิงชนะเลิศ'+(f.how?' · '+f.how:'');
+ return[[1,'gold','ชนะเลิศ','เหรียญทอง',o.med.g,gHow],[2,'silver','รองชนะเลิศอันดับ 1','เหรียญเงิน',o.med.s,'แพ้ชิงชนะเลิศ'],[3,'bronze','รองชนะเลิศอันดับ 2','เหรียญทองแดง',o.med.b,brHow]]}
+function podium(c,o){const P=podInfo(c,o);if(!P)return'';
+ const chip=o.status==='official'?'<span class="st ok">ผลเป็นทางการ</span>':'<span class="st wait">ผลไม่เป็นทางการ · อยู่ในระยะยื่นประท้วง</span>';
+ return`<section class="pod" aria-labelledby="podH"><h3 id="podH"><span>ผลการแข่งขัน ${CAT[c].th} · อันดับ 1–3</span>${chip}</h3><ol>${P.map(([n,col,rk,md,code,how])=>`<li><div class="md" style="background:var(--${col})" aria-label="${md}">${n}</div><div>${who(code,'')}<span class="how">วิทยาเขต${CAMP[campusOf(code)]||''} · ${esc(how)}</span></div><div class="rl">${rk}<span class="how">${md}</span></div></li>`).join('')}</ol></section>`}
 V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
  let body='';
  if(f==='A')body=stTable(o.t)+`<div class="ko"><div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','RR1','RR2')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2 (สลับเริ่ม)</h4>${koLine(c,c+'-F2','RR2','RR1')}</div><div class="kg"><h4>สรุป</h4>${o.fin&&!o.fin.tie?`<p style="margin:0">ชนะเลิศ ${who(o.fin.win,'')}<br><span class="muted">${esc(o.fin.how)}</span></p>`:'<p class="muted" style="margin:0">รอผลรอบชิง 2 เกม · อันดับ 3 = ที่ 3 รอบพบกันหมด</p>'}</div></div>`;
  else body=`<h3>สาย A</h3>${stTable(o.tg)}<h3>สาย B</h3>${stTable(o.th)}<div class="ko"><div class="kg"><h4>รองชนะเลิศ คู่ 1</h4>${koLine(c,c+'-SF1','G1st','H2nd')}</div><div class="kg"><h4>รองชนะเลิศ คู่ 2</h4>${koLine(c,c+'-SF2','H1st','G2nd')}</div><div class="kg"><h4>ชิงอันดับ 3</h4>${koLine(c,c+'-BR','SF1L','SF2L')}</div>${SF1G(c)?`<div class="kg"><h4>ชิงชนะเลิศ (เกมเดียว)</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div>`:`<div class="kg"><h4>ชิงชนะเลิศ เกม 1</h4>${koLine(c,c+'-F1','SF1W','SF2W')}</div><div class="kg"><h4>ชิงชนะเลิศ เกม 2</h4>${koLine(c,c+'-F2','SF2W','SF1W')}</div>`}</div>`;
  const fl=o.flags.map(x=>`<p class="note">${esc(x)}</p>`).join('');
- return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
+ return`<h2>ตารางอันดับ · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2><p class="sub">อัปเดตอัตโนมัติเมื่อฝ่ายจัดการแข่งขันยืนยันผล</p>${seg}${fl}${podium(c,o)}${body}<p class="row" style="margin-top:14px"><button class="btn sm" type="button" data-copy="st">คัดลอกอันดับสำหรับ LINE</button></p>`};
 
 const FRAME={A1:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['19:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ · แต่ละประเภทนับ 30 นาทีหลังเกมชิงชนะเลิศของตัวเอง']],
  A2:[['08:00','รายงานตัวนักกีฬา','ก่อนแข่งอย่างน้อย 30 นาที'],['12:30','พักกลางวัน','ห้อง 2307'],['15:30','สรุปอันดับ ประกาศคู่ชิงชนะเลิศ',''],['17:45','ระยะยื่นประท้วง 30 นาที','แล้วประกาศผลเป็นทางการ']],
@@ -549,7 +566,7 @@ V.results=()=>{const f=fmt(),list=matches(f).filter(m=>results()[m.id]).sort((a,
 /* ---------- copy text ---------- */
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 function copyText(kind){const f=fmt();let t='';
- if(kind==='st'){const c=S.ui.cat,o=state()[c],tb=f==='A'?[o.t]:[o.tg,o.th];t=`ครอสเวิร์ด ราชมงคลอีสานเกมส์ 42\nอันดับ ${CAT[c].th} (${hm(new Date())} น.)\n`+tb.map((x,i)=>(f==='B'?`สาย ${i?'ข':'ก'}\n`:'')+x.rows.map(r=>`${r.rank}. ${r.code} ${name(r.code)} · ${r.pts} คะแนน · ผลต่าง ${r.spr>0?'+':''}${r.spr}`).join('\n')).join('\n')+'\n'+location.href.split('#')[0]}
+ if(kind==='st'){const c=S.ui.cat,o=state()[c],tb=f==='A'?[o.t]:[o.tg,o.th];const P=podInfo(c,o);t=`ครอสเวิร์ด ราชมงคลอีสานเกมส์ 42\nอันดับ ${CAT[c].th} (${hm(new Date())} น.)\n`+(P?`ผลการแข่งขัน (${o.status==='official'?'เป็นทางการ':'ไม่เป็นทางการ'})\n`+P.map(([n,,rk,md,code])=>`${['','🥇','🥈','🥉'][n]} ${rk} ${code} ${name(code)}`).join('\n')+(f==='B'?'\n\nรอบแบ่งสาย\n':'\n\nรอบพบกันหมด\n'):'')+tb.map((x,i)=>(f==='B'?`สาย ${i?'ข':'ก'}\n`:'')+x.rows.map(r=>`${r.rank}. ${r.code} ${name(r.code)} · ${r.pts} คะแนน · ผลต่าง ${r.spr>0?'+':''}${r.spr}`).join('\n')).join('\n')+'\n'+location.href.split('#')[0]}
  if(kind==='res'){const d=dayNow()===2?2:1;t=`ผลการแข่งขันครอสเวิร์ด ${DLABEL[d]}\n`+matches(f).filter(m=>m.day===d&&game(m.id)).map(m=>{const g=game(m.id);return`${m.id} ${side(m.cat,m.a)} ${g.fa} – ${g.fb} ${side(m.cat,m.b)}`}).join('\n')+'\n(ผลไม่เป็นทางการจนกว่าพ้นระยะประท้วง)\n'+location.href.split('#')[0]}
  navigator.clipboard?.writeText(t).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ในหน้านี้'))}
 
