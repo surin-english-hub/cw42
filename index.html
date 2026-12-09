@@ -93,7 +93,7 @@ window.CW42.SINGLE_FINAL = { WD: true };
 /* ผลเป็นทางการ (ใช้จนกว่าจะใส่ "ใช่" ในแท็บ Config ช่อง official_xx) · WD รับรอง 15:27 พ้นระยะประท้วง */
 window.CW42.OFFICIAL_FIX = { WD: true, MD: true, XD: true }; /* MD รับรองเป็นทางการ 9 ธ.ค. 00:46 · XD พ้นระยะประท้วง เป็นทางการ 9 ธ.ค. 14:07 */
 /* ประกาศบนเว็บ (ใช้เมื่อช่อง notice ในแท็บ Config ว่าง) · 8 ธ.ค. 18:58 · แก้ 9 ธ.ค. 10:07 (เลื่อนเวลา +30 นาที) */
-window.CW42.NOTICE = 'ประกาศผลเป็นทางการ · คู่หญิง (เป็นทางการ): 🥇 WD-KKC-01 ขอนแก่น · 🥈 WD-KKC-02 ขอนแก่น · 🥉 WD-SRN-01 สุรินทร์ · คู่ชาย (เป็นทางการ): 🥇 MD-NMA-01 นครราชสีมา · 🥈 MD-SRN-01 สุรินทร์ · 🥉 MD-KKC-02 ขอนแก่น · คู่ผสม (เป็นทางการ): 🥇 XD-NMA-01 นครราชสีมา · 🥈 XD-KKC-02 ขอนแก่น · 🥉 XD-NMA-02 นครราชสีมา · ⏰ 9 ธ.ค. เริ่มช้า 30 นาที เลื่อนเวลาทุกรอบ +30 นาที: 09:00 · 10:00 · 11:00 · 12:00 · พักกลางวัน 13:00 · 14:00 · 15:00 · 16:00 · 17:00 · 18:00 (จบประมาณ 19:00 น.)';
+window.CW42.NOTICE = '📣 ประกาศผลการแข่งขันอย่างเป็นทางการ ประเภทคู่หญิง คู่ชาย และคู่ผสม (ผู้อำนวยการแข่งขันลงนามรับรองแล้ว 9 ธ.ค. 2569) · ดูรายชื่อผู้ได้รับเหรียญที่หน้าตารางเหรียญ · ⏰ 9 ธ.ค. เริ่มช้า 30 นาที เลื่อนเวลาทุกรอบ +30 นาที: 09:00 · 10:00 · 11:00 · 12:00 · พักกลางวัน 13:00 · 14:00 · 15:00 · 16:00 · 17:00 · 18:00 (จบประมาณ 19:00 น.)';
 </script>
 <style>
 :root{color-scheme:light dark;
@@ -206,6 +206,16 @@ input,select{font:16px Sarabun,sans-serif;color:var(--ink);background:var(--bg);
 @media(max-width:600px){.slot,.ev{grid-template-columns:minmax(0,1fr);gap:6px}.slot .tm{font-size:26px}}
 .mt td{padding:7px 8px}
 .ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.ann{border:2px solid var(--navy);border-radius:16px;padding:14px 18px;margin:0 0 20px}
+.ann .ah{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ann h2{margin:0;font-size:23px}.ann .sub{margin:2px 0 0}
+.ann .ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+.ann .ac{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ann .ac h4{margin:0 0 4px;font:600 17px Prompt,sans-serif}
+.ann .ar{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;font-size:15px}
+.ann .ar i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px Prompt,sans-serif;color:#fff;font-style:normal;margin-top:2px}
+.ann .ar small{display:block;color:var(--mut);font-size:13px}
+.ann .af{margin:10px 0 0;font-size:14px;color:var(--mut)}
 .pod{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 18px;background:var(--soft)}
 .pod h3{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .pod ol{list-style:none;margin:0;padding:0}
@@ -433,6 +443,13 @@ const legend=()=>`<section class="lg" aria-labelledby="lgH"><h3 id="lgH">คำ�
 <h4>รหัสผู้แข่งขัน</h4><p class="ex"><code>MS-SRN-01</code> = ประเภท (บุคคลชาย) – วิทยาเขต (สุรินทร์) – ลำดับทีมของวิทยาเขต (01 หรือ 02)</p>
 <h4>รหัสเกม (match_id)</h4><p class="ex"><code>MS-R1-1</code> = บุคคลชาย รอบที่ 1 คู่ที่ 1 · <code>G</code> = สาย A · <code>H</code> = สาย B · <code>SF</code> = รองชนะเลิศ · <code>BR</code> = ชิงอันดับ 3 · <code>F1</code>/<code>F2</code> = ชิงชนะเลิศเกมที่ 1/2</p>
 <h4>คำศัพท์ในตาราง</h4><dl class="w"><div><dt>ผลต่าง</dt><dd>คะแนนเราลบคะแนนคู่แข่งในเกมนั้น (spread) บันทึกสูงสุด 250</dd></div><div><dt>ผลต่างสะสม</dt><dd>ผลต่างรวมทุกเกม (เกมละไม่เกิน 250) ใช้จัดอันดับเมื่อแต้มเท่ากัน</dd></div><div><dt>BYE</dt><dd>รอบที่ไม่มีคู่แข่ง นับเป็นชนะ 2 แต้ม ผลต่าง +100 และคะแนนรวม +100</dd></div><div><dt>ปรับแพ้</dt><dd>ใช้เวลาเกิน 27 นาที (นาฬิกาแสดง -5:00) แพ้เกมนั้น</dd></div><div><dt>ไม่เป็นทางการ</dt><dd>จบการแข่งขันแล้ว อยู่ในระยะยื่นประท้วง</dd></div><div><dt>เป็นทางการ</dt><dd>พ้นระยะประท้วง ผู้อำนวยการแข่งขันรับรองผลแล้ว</dd></div></dl></section>`;
+/* ประกาศผลอย่างเป็นทางการ (หน้าแรก) · แสดงเฉพาะประเภทที่ผู้อำนวยการแข่งขันรับรองแล้ว */
+function announce(st){const off=CATS.filter(c=>st[c.k].status==='official');if(!off.length)return'';
+ const cards=off.map(c=>{const P=podInfo(c.k,st[c.k]);if(!P)return'';
+  return`<div class="ac"><h4>${c.th} <small class="muted">${c.en}</small></h4>${P.map(([n,col,rk,md,code])=>`<div class="ar"><i style="background:var(--${col})" aria-label="${md}">${n}</i><div><b>${md}</b> · ${esc(code)} วิทยาเขต${CAMP[campusOf(code)]||''}<small>${esc(name(code))}</small></div></div>`).join('')}</div>`}).join('');
+ const rest=CATS.filter(c=>st[c.k].status!=='official').map(c=>c.th);
+ return`<section class="ann" aria-labelledby="annH"><div class="ah"><div><h2 id="annH">📣 ประกาศผลการแข่งขันอย่างเป็นทางการ</h2><p class="sub">กีฬาครอสเวิร์ด · การแข่งขันกีฬามหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน ครั้งที่ 42 “ราชมงคลอีสานเกมส์” · วิทยาเขตสุรินทร์ เจ้าภาพ</p></div><span class="st ok">ผู้อำนวยการแข่งขันลงนามรับรองแล้ว</span></div>
+ <div class="ag">${cards}</div><p class="af">ผลข้างต้นพ้นระยะยื่นประท้วงและได้รับการรับรองแล้ว ถือเป็นที่สุด · ขอแสดงความยินดีกับนักกีฬาทุกท่าน${rest.length?` · ประเภท${rest.join(' และ ')} จะประกาศเมื่อการแข่งขันจบและพ้นระยะประท้วง`:''}</p></section>`}
 V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pending').length,off=CATS.filter(c=>st[c.k].status==='official').length;let rk=0,prev='';
  const tot=matches().length,done=matches().filter(m=>game(m.id)).length,pct=Math.round(100*done/tot);
  const rows=ms.map((m,i)=>{const key=m.g+'.'+m.s+'.'+m.b;if(key!==prev){rk=i+1;prev=key}const t=m.g+m.s+m.b;const d=(v,col,lab)=>`<div class="disc${v?'':' z'}" style="background:var(--${col})" aria-label="${lab} ${v}">${v}</div>`;
@@ -441,7 +458,7 @@ V.medals=()=>{const st=state(),ms=medals(),n=CATS.filter(c=>st[c.k].status!=='pe
   const pl=(col,code,lab)=>`<div class="pl"><i style="background:var(--${col})" title="${lab}"></i><div>${who(code,'')}</div><span class="muted" style="font-size:13px">${lab}</span></div>`;
   return`<div class="pc"><h4><span>${c.th} <small class="muted">${c.en}</small></span>${chip}</h4>${o.med?pl('gold',o.med.g,'ทอง')+pl('silver',o.med.s,'เงิน')+pl('bronze',o.med.b,'ทองแดง'):`<p class="muted" style="margin:0;font-size:15px">${esc(o.flags[0]||'รอผลการแข่งขัน')}</p>`}</div>`}).join('');
  const hero=`<div class="hero"><img src="assets/mascot.jpg" alt="มัสคอตราชมงคลอีสานเกมส์ ครั้งที่ 42 วิทยาเขตสุรินทร์"><div><h3>ยินดีต้อนรับสู่วิทยาเขตสุรินทร์</h3><p>ความคืบหน้าการแข่งขัน ${done}/${tot} เกม</p><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><p>${pct}% · มอบเหรียญแล้ว ${n}/5 ประเภท · เป็นทางการ ${off} ประเภท</p></div></div>`;
- return`<h2>ตารางเหรียญรายวิทยาเขต</h2><p class="sub">เรียงแบบโอลิมปิก ทอง → เงิน → ทองแดง · นับเฉพาะผลที่ยืนยันแล้ว · ประเภทคู่นับ 1 เหรียญต่อวิทยาเขต</p>
+ return`${announce(st)}<h2>ตารางเหรียญรายวิทยาเขต</h2><p class="sub">เรียงแบบโอลิมปิก ทอง → เงิน → ทองแดง · นับเฉพาะผลที่ยืนยันแล้ว · ประเภทคู่นับ 1 เหรียญต่อวิทยาเขต</p>
  <div class="mb"><div><div class="mrow h"><div>อันดับ</div><div>วิทยาเขต</div><div style="text-align:center">ทอง</div><div style="text-align:center">เงิน</div><div style="text-align:center">ทองแดง</div><div style="text-align:center">รวม</div></div>${rows}${legend()}</div><div class="side">${hero}${pods}</div></div>`};
 
 V.live=()=>{const f=fmt(),n=now();let d=dayNow();
