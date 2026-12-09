@@ -207,6 +207,7 @@ dialog::backdrop{background:rgba(10,15,30,.6)}
 html.tv .bd{font-size:18px}html.tv .bc{font-size:17px}html.tv .bt .cp{font-size:18px}html.tv .bs{font-size:20px}html.tv .btm b{font-size:28px}
 html.tv body{font-size:22px}html.tv .tabs{display:none}html.tv h2{font-size:44px}html.tv th{font-size:18px}html.tv td{padding:14px 12px}html.tv footer{display:none}
 html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
+td.pend{background:var(--warnBg)}td.self{background:var(--soft);color:var(--mut)}table.lg td .ok{color:var(--ok);font-weight:700}table.lg td .bad{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ html.tv .hero img{height:210px}html.tv main,html.tv .top{max-width:1840px}
   </div>
  </div>
  <nav class="tabs" id="tabs" aria-label="หน้าหลัก">
-  <a href="#medals">ตารางเหรียญ</a><a href="#live">กำลังแข่ง</a><a href="#standings">ตารางอันดับ</a><a href="#board">กระดานตารางเรียลไทม์</a><a href="#schedule">ตารางแข่งขัน / ค้นหาชื่อ</a><a href="#results">ผลล่าสุด</a>
+  <a href="#medals">ตารางเหรียญ</a><a href="#live">กำลังแข่ง</a><a href="#score">คะแนนสด</a><a href="#standings">ตารางอันดับ</a><a href="#board">กระดานตารางเรียลไทม์</a><a href="#schedule">ตารางแข่งขัน / ค้นหาชื่อ</a><a href="#results">ผลล่าสุด</a>
  </nav>
 </header>
 <div class="stripe" aria-hidden="true"></div>
@@ -333,6 +334,8 @@ function adj(r){let fa=r.a-10*Math.min(r.pa||0,5),fb=r.b-10*Math.min(r.pb||0,5);
  if(r.ff==='a'){fa=r.a-50;if(fb<=fa)fb=fa+1}else if(r.ff==='b'){fb=r.b-50;if(fa<=fb)fa=fb+1}
  return{fa,fb}}
 function game(id){const r=results()[id];if(!r||r.status!=='confirmed')return null;const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d'}}
+/* 9 ธ.ค.: ผลสด (ไม่เป็นทางการ) รวมผลที่ยังรอตรวจ */
+function gameAny(id){const r=results()[id];if(!r)return null;const{fa,fb}=adj(r);return{fa,fb,w:fa>fb?'a':fb>fa?'b':'d',pend:r.status!=='confirmed'}}
 function posMap(cat){const f=fmt(),m={};for(const e of Object.values(entries())){if(e.cat!==cat)continue;const p=f==='A'?(e.posA?'P'+e.posA:null):e.posB;if(p)m[p]=e.code}return m}
 function table(cat,grp,ctx){
  const f=fmt(),pm=ctx.pm,rows={};
@@ -343,7 +346,7 @@ function table(cat,grp,ctx){
   /* กฎเพิ่มเติม 8 ธ.ค. 2569: ผู้ที่ได้ BYE นับเป็นชนะ (2 แต้ม) ผลต่าง +100 และคะแนนรวม +100 (ยืนยัน 12:08 · ไม่นับคะแนนสูงสุดต่อเกม) เมื่อถึงเวลาของรอบนั้น */
   const byeAt=ph=>f==='B'&&/^[GH][1-4]$/.test(ph||'')&&!pm[ph]&&Object.keys(pm).filter(k=>k[0]===ph[0]).length>=2;
   if((A&&!B&&byeAt(m.b))||(B&&!A&&byeAt(m.a))){const me=rows[A||B];if(me){me.sched++;if(now()>=slotDate(m.day,m.time)){me.gp++;me.w++;me.pts+=2;me.spr+=BYE_SPREAD;me.tot+=BYE_SPREAD;me.bye=(me.bye||0)+1}}continue}
-  if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=game(m.id);if(!g)continue;done++;
+  if(!A||!B)continue;need++;rows[A].sched++;rows[B].sched++;const g=ctx.live?gameAny(m.id):game(m.id);if(!g)continue;done++;if(g.pend)ctx.pend=(ctx.pend||0)+1;
   for(const[me,op,my,th]of[[A,B,g.fa,g.fb],[B,A,g.fb,g.fa]]){const r=rows[me];r.gp++;r.tot+=my;r.spr+=cap(my-th);r.hi=Math.max(r.hi,my);if(my>th){r.w++;r.pts+=2}else if(my===th){r.d++;r.pts+=1}else r.l++}}
  const list=Object.values(rows);const uneq=new Set(list.map(r=>r.sched)).size>1;
  const k1=r=>uneq?(r.gp?r.pts/r.gp:0):r.pts,k2=r=>uneq?(r.gp?r.spr/r.gp:0):r.spr;
@@ -430,6 +433,29 @@ function stTable(t){if(!t.rows.length)return'<p class="muted">ยังไม่
  <p class="muted" style="font-size:14px">คำนวณจากผลที่ยืนยันแล้ว ${t.done}/${t.need} เกม · ชนะ 2 เสมอ 1 แพ้ 0 แล้วใช้ผลต่างสะสม${t.uneq?' · มีรายการได้ BYE จึงเรียงด้วยค่าเฉลี่ยต่อเกม':''}</p>`}
 function koLine(cat,id,a,b){const A=side(cat,a),B=side(cat,b),g=game(id),r=results()[id];const sc=k=>r?r[k]-10*(r['p'+k]||0):'–';const w=g?(g.w==='a'?A:g.w==='b'?B:null):null;
  return`<div class="kl${w&&w===A?' w':''}"><span>${who(A,a)}</span><span class="n">${sc('a')}</span></div><div class="kl${w&&w===B?' w':''}"><span>${who(B,b)}</span><span class="n">${sc('b')}</span></div>`}
+/* ---------- ตารางคะแนนสด (แบบเดียวกับ Excel หลังบ้าน) · รวมผลรอตรวจ ⚠ ไม่เป็นทางการ ---------- */
+function liveGrid(cat,grp,pm){const ctx={pm,live:true},t=table(cat,grp,ctx),f=fmt();
+ const ph=Object.keys(pm).filter(k=>k[0]===grp).sort(),all=[1,2,3,4].map(i=>grp+i),empty=all.filter(k=>!pm[k]),codes=ph.map(k=>pm[k]);
+ if(!codes.length)return'<p class="muted">ยังไม่มีผลจับฉลาก</p>';
+ const ms=matches(f).filter(m=>m.cat===cat&&m.stage==='GR'&&m.group===grp);
+ const cellFor=(me,opPh)=>{const m=ms.find(x=>(x.a===me&&x.b===opPh)||(x.b===me&&x.a===opPh));if(!m)return'<td class="n">–</td>';
+  if(!pm[opPh]){const due=now()>=slotDate(m.day,m.time);return`<td class="n" data-l="BYE"><span class="muted">BYE</span><br>${due?'<b>ชนะ +100</b>':'<span class="muted">รอเวลา '+m.time+'</span>'}</td>`}
+  const g=gameAny(m.id);if(!g)return`<td class="n muted" data-l="${esc(pm[opPh])}">${m.time} น.</td>`;
+  const mine=m.a===me?g.fa:g.fb,th=m.a===me?g.fb:g.fa,sp=cap(mine-th),res=mine>th?'ช':mine<th?'พ':'ส';
+  return`<td class="n${g.pend?' pend':''}" data-l="${esc(pm[opPh])}"><b>${mine}</b>–${th} <span class="${mine>th?'ok':mine<th?'bad':''}">${res}</span><br><small>${sp>0?'+':''}${sp}${g.pend?' ⚠':''}</small></td>`};
+ const head=`<tr><th class="n">ตำแหน่ง</th><th>ผู้แข่งขัน</th>${ph.map(k=>`<th class="n">พบ ${esc(pm[k].slice(3))}</th>`).join('')}${empty.length?'<th class="n">BYE</th>':''}<th class="n">ช-ส-พ</th><th class="n">แต้ม</th><th class="n">ผลต่างสะสม</th><th class="n">คะแนนรวม</th><th class="n">อันดับสด</th></tr>`;
+ const body=ph.map(k=>{const c=pm[k],r=t.rows.find(x=>x.code===c)||{};return`<tr><td class="n" data-l="ตำแหน่ง">${GTH[grp]}${k[1]}</td><td data-l="ผู้แข่งขัน">${who(c,'')}</td>${ph.map(o=>o===k?'<td class="n self">■</td>':cellFor(k,o)).join('')}${empty.length?cellFor(k,empty[0]):''}
+  <td class="n" data-l="ช-ส-พ">${r.w||0}-${r.d||0}-${r.l||0}</td><td class="n" data-l="แต้ม"><b>${r.pts||0}</b></td><td class="n" data-l="ผลต่างสะสม">${(r.spr||0)>0?'+':''}${r.spr||0}</td><td class="n" data-l="คะแนนรวม">${r.tot||0}</td><td class="n" data-l="อันดับสด"><b>${r.rank||'–'}</b>${r.tie?' <span class="st wait">เสมอ</span>':''}</td></tr>`}).join('');
+ return`<div class="scroll"><table class="stack lg"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="muted" style="font-size:14px">เกมที่มีผลแล้ว ${t.done}/${t.need}${ctx.pend?` · <b>รอตรวจ ${ctx.pend} เกม ⚠</b>`:''} · ช = ชนะ (2 แต้ม) ส = เสมอ (1) พ = แพ้ (0) · ผลต่างต่อเกมไม่เกิน 250</p>`}
+V.score=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
+ const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
+ const pend=Object.values(results()).filter(r=>r.status!=='confirmed').length;
+ const ko=f==='B'?['SF1','SF2','BR','F1'].concat(SF1G(c)?[]:['F2']).map(p=>{const m=matches(f).find(x=>x.id===c+'-'+p);if(!m)return'';const A=side(c,m.a),B=side(c,m.b),g=gameAny(m.id);
+  return`<div class="kg"><h4>${{SF1:'รองชนะเลิศ คู่ 1',SF2:'รองชนะเลิศ คู่ 2',BR:'ชิงอันดับ 3',F1:SF1G(c)?'ชิงชนะเลิศ (เกมเดียว)':'ชิงชนะเลิศ เกม 1',F2:'ชิงชนะเลิศ เกม 2'}[p]} <small class="muted">${m.time} น.</small>${g&&g.pend?' <span class="st wait">รอตรวจ ⚠</span>':g?' <span class="st ok">ยืนยันแล้ว ✔</span>':''}</h4>
+  <div class="kl${g&&g.w==='a'?' w':''}"><span>${who(A,m.a)}</span><span class="n">${g?g.fa:'–'}</span></div><div class="kl${g&&g.w==='b'?' w':''}"><span>${who(B,m.b)}</span><span class="n">${g?g.fb:'–'}</span></div></div>`}).join(''):'';
+ const body=f==='B'?`<h3>สาย A</h3>${liveGrid(c,'G',o.pm)}<h3>สาย B</h3>${liveGrid(c,'H',o.pm)}<h3>รอบรองชนะเลิศและรอบชิง</h3><div class="ko">${ko}</div>`:'<p class="muted">ใช้กับรูปแบบแบ่งสายเท่านั้น</p>';
+ return`<h2>ตารางคะแนนสด · ${CAT[c].th} <small class="muted">${CAT[c].en}</small></h2>
+ <p class="note">ผลไม่เป็นทางการ · ขึ้นเว็บภายใน ${REFRESH} วินาทีหลังเจ้าหน้าที่กรอกคะแนนในชีตบันทึกผล · ช่องมี ⚠ = รอกรรมการตรวจใบบันทึกผล${pend?` (ตอนนี้ ${pend} เกม)`:''} · อันดับที่ใช้จับคู่และมอบเหรียญดูที่แท็บ "ตารางอันดับ" ซึ่งนับเฉพาะผลที่ยืนยันแล้ว</p>${seg}${body}`};
 V.standings=()=>{const c=S.ui.cat,o=state()[c],f=fmt();
  const seg=`<div class="seg" role="group" aria-label="ประเภท">${CATS.map(x=>`<button type="button" data-cat="${x.k}" aria-pressed="${x.k===c}">${x.k} ${x.th}</button>`).join('')}</div>`;
  let body='';
